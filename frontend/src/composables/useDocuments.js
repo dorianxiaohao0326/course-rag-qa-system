@@ -41,7 +41,7 @@ export function useDocuments(task, { onChanged } = {}) {
 
   function upload(files) {
     const list = Array.from(files)
-    if (!list.length) return
+    if (!list.length || task.busy.value) return
     queue.value = list.map((file) => ({ name: file.name, status: 'waiting', message: '' }))
     task.run(async () => {
       let success = 0

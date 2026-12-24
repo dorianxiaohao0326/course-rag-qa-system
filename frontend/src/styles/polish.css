@@ -40,7 +40,7 @@ body {
     box-shadow 0.15s ease;
 }
 .btn:hover:not(:disabled) {
-  box-shadow: 0 2px 8px rgba(24, 119, 242, 0.22);
+  
 }
 .btn:active:not(:disabled) {
   transform: scale(0.97);
@@ -89,7 +89,7 @@ body {
 }
 
 .view-enter {
-  animation: rise-in 0.32s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation: rise-in var(--dur-med) var(--ease-out) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -110,9 +110,9 @@ body {
 
 h1 {
   font-family: var(--fb-font-display);
-  font-weight: 850;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
 }
 h2, h3 {
   font-weight: 800;
@@ -121,13 +121,6 @@ h2, h3 {
 
 .card {
   border: 1.5px solid var(--fb-border);
-}
-.card:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 var(--fb-border);
-}
-:root[data-theme='dark'] .card:hover {
-  box-shadow: 5px 5px 0 rgba(215, 255, 62, 0.55);
 }
 
 .btn-primary {
@@ -152,7 +145,7 @@ h2, h3 {
 li.running .step-icon, .answer-icon, .intro-icon {
   color: var(--fb-on-accent) !important;
 }
-.logo-icon {
+.logo-mark {
   background: var(--lime) !important;
   color: var(--ink) !important;
   border: 1.5px solid var(--ink);
@@ -184,23 +177,11 @@ li.running .step-icon, .answer-icon, .intro-icon {
   display: inline-block;
   padding: 0 6px;
 }
-:root[data-theme='dark'] .intro h1 {
-  background: linear-gradient(transparent 64%, rgba(215, 255, 62, 0.35) 64%, rgba(215, 255, 62, 0.35) 92%, transparent 92%) !important;
-}
 
 /* 贡献格子点阵装饰 */
 .intro {
   position: relative;
   overflow: hidden;
-}
-.intro::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(var(--contrib-2) 2.2px, transparent 2.3px);
-  background-size: 22px 22px;
-  opacity: 0.16;
-  pointer-events: none;
 }
 .intro::after {
   content: 'RAG →';
@@ -227,15 +208,9 @@ li.running .step-icon, .answer-icon, .intro-icon {
 }
 .stats .stat:first-child small { color: #c9c9ba; }
 .stats .stat:first-child .stat-body strong { color: var(--lime); }
-:root[data-theme='dark'] .stats .stat:first-child {
-  background: var(--lime);
-  color: var(--ink);
-}
-:root[data-theme='dark'] .stats .stat:first-child small { color: #3d421f; }
-:root[data-theme='dark'] .stats .stat:first-child .stat-body strong { color: var(--ink); }
 .stat-body strong {
   font-family: var(--fb-font-display) !important;
-  font-weight: 850;
+  font-weight: 900;
   letter-spacing: -0.03em;
 }
 
@@ -265,9 +240,111 @@ button.chip:hover:not(:disabled) {
   color: var(--ink);
   padding: 0 2px;
 }
-:root[data-theme='dark'] .source mark { color: var(--paper); }
 
 /* 顶栏与侧栏：平涂纸面 + 硬切线 */
-header.topbar, .sidebar {
+.header, .sidebar {
   backdrop-filter: none !important;
+}
+
+/* 形状语言：圆徽章 → 圆角方形贴纸 */
+.nav-icon, .stat-icon, .doc-icon, .drop-icon, .course-icon,
+.answer-icon, .intro-icon, .avatar, .step-icon, .rank {
+  border-radius: 10px !important;
+  border: 1.5px solid var(--ink);
+}
+.avatar, .answer-icon { background: var(--ink); }
+.rank {
+  font-family: var(--fb-font-mono);
+  background: var(--lime);
+  color: var(--ink);
+}
+
+/* 芯片描边系统 */
+.suggestions button, .followups button, .history-item, .action, .mode {
+  background: var(--fb-surface) !important;
+  border: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+.suggestions button:hover:not(:disabled), .followups button:hover:not(:disabled),
+.history-item:hover:not(:disabled), .action:hover {
+  background: var(--lime) !important;
+  color: var(--ink) !important;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* 导航激活整行柠檬绿 */
+.nav-item.active {
+  background: var(--lime) !important;
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.nav-item.active .nav-icon {
+  background: var(--ink) !important;
+  color: var(--lime) !important;
+}
+.nav-badge {
+  font-family: var(--fb-font-mono);
+  border: 1.5px solid var(--ink);
+}
+
+/* Bento 统计 */
+.stats {
+  grid-template-columns: 1.5fr 1fr 1fr !important;
+}
+.stats .stat:first-child {
+  grid-row: span 2;
+  align-content: center;
+}
+.stats .stat:first-child .stat-body strong {
+  font-size: 52px;
+  line-height: 1;
+}
+@media (max-width: 800px) {
+  .stats { grid-template-columns: 1fr 1fr !important; }
+  .stats .stat:first-child { grid-column: span 2; grid-row: auto; }
+}
+
+/* 输入框标志控件 */
+.dock {
+  background: none !important;
+}
+.composer textarea {
+  background: var(--fb-surface) !important;
+  font-size: 16px;
+}
+.composer textarea::placeholder {
+  font-family: var(--fb-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.send {
+  width: auto !important;
+  padding: 0 18px;
+  border-radius: var(--fb-radius-pill) !important;
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.send:disabled {
+  background: var(--fb-chip) !important;
+  color: var(--fb-text-secondary) !important;
+  box-shadow: none;
+}
+
+/* 首屏格子成卡 */
+.intro-grid {
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--fb-surface);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+/* 反馈与上传 */
+.notice {
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.shade {
+  backdrop-filter: none !important;
+  background: rgba(11, 11, 11, 0.55) !important;
 }

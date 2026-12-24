@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import AppHeader from './components/layout/AppHeader.vue'
 import AppSidebar from './components/layout/AppSidebar.vue'
 import FilePicker from './components/common/FilePicker.vue'
@@ -14,7 +14,6 @@ import { useAsyncTask } from './composables/useAsyncTask.js'
 import { useDocuments } from './composables/useDocuments.js'
 import { useModelConfig, PROVIDER_PRESETS } from './composables/useModelConfig.js'
 import { useQuery } from './composables/useQuery.js'
-import { useTheme } from './composables/useTheme.js'
 
 /**
  * 应用外壳：只负责布局、视图切换与把各 composable 的状态接线到视图。
@@ -23,7 +22,6 @@ import { useTheme } from './composables/useTheme.js'
  */
 const task = useAsyncTask()
 const { busy, notice, error, clearMessages } = task
-const { theme, toggle: toggleTheme } = useTheme()
 
 const query = useQuery(task)
 const {
@@ -34,6 +32,12 @@ const {
 const agent = useAgent(task)
 const { messages, streaming, history } = agent
 const agentQuestion = ref('')
+const agentScope = ref([])
+function toggleAgentScope(id) {
+  agentScope.value = agentScope.value.includes(id)
+    ? agentScope.value.filter((item) => item !== id)
+    : [...agentScope.value, id]
+}
 const agentTopK = ref(5)
 
 const documents = useDocuments(task, {
@@ -65,14 +69,20 @@ function navigate(id) {
 
 function sendAgent(text = agentQuestion.value) {
   const value = text.trim()
-  if (!value) return
+  if (!value || streaming.value) return
   agentQuestion.value = ''
-  agent.send(value, { topK: agentTopK.value, documentIds: documentIds.value })
+  agent.send(value, { topK: agentTopK.value, documentIds: agentScope.value })
 }
 
 function previewPage(offset) {
   if (preview.value) openPreview(preview.value.document, Math.max(0, offset))
 }
+
+watch(docs, (list) => {
+  const alive = new Set(list.map((doc) => doc.id))
+  agentScope.value = agentScope.value.filter((id) => alive.has(id))
+  documentIds.value = documentIds.value.filter((id) => alive.has(id))
+})
 
 onMounted(() =>
   task.run(async () => {
@@ -101,10 +111,8 @@ onMounted(() =>
       :title="activePage.label"
       :online="cfg.mode === 'online'"
       :busy="busy"
-      :theme="theme"
       @open-menu="menuOpen = true"
       @open-settings="navigate('settings')"
-      @toggle-theme="toggleTheme"
     />
     <section :key="tab" class="view-enter">
       <NoticeBar :busy="busy && !streaming" :notice="notice" :error="error" />
@@ -115,7 +123,7 @@ onMounted(() =>
         :streaming="streaming"
         :busy="busy"
         :docs="docs"
-        :selected-ids="documentIds"
+        :selected-ids="agentScope"
         :question="agentQuestion"
         :top-k="agentTopK"
         :history="history"
@@ -126,8 +134,8 @@ onMounted(() =>
         @ask="sendAgent"
         @pick="picker.open()"
         @load-samples="loadSamples"
-        @toggle-doc="toggleDocument"
-        @clear-scope="clearScope"
+        @toggle-doc="toggleAgentScope"
+        @clear-scope="agentScope = []"
         @clear-history="agent.wipeHistory"
         @clear-chat="agent.clear"
       />
@@ -196,12 +204,12 @@ onMounted(() =>
 
 <style scoped>
 main {
-  margin-left: 300px;
+  margin-left: 272px;
 }
 section {
-  max-width: 760px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 24px 20px 32px;
+  padding: 32px 28px 40px;
 }
 .shade {
   display: none;

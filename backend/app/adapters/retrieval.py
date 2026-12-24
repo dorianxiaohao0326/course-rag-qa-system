@@ -94,14 +94,14 @@ class HybridRetriever:
             if allowed is not None and chunk["document_id"] not in allowed:
                 continue
             body, title = self.bodies[index], self.titles[index]
-            if term and term not in body and term not in title:
-                continue
+            # 定义词未命中只降权不丢弃，避免释义型片段被误杀。
+            term_miss = bool(term) and term not in body and term not in title
             if topics and not any(t in body for t in topics):
                 continue
             cosine = sum(v * self.vectors[index].get(t, 0) for t, v in target.items())
             bm25_raw = self.bm25(query_counts, index)
             bm25 = bm25_raw / (bm25_raw + 6.0) if bm25_raw else 0.0
-            score = 0.62 * cosine + 0.38 * bm25
+            score = (0.62 * cosine + 0.38 * bm25) * (0.55 if term_miss else 1.0)
             if title and any(t in title for t in terms):
                 score += 0.05
             if term and term in title:

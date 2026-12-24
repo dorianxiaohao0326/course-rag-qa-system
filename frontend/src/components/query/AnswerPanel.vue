@@ -86,7 +86,7 @@ const quotes = computed(() =>
 }
 .eyebrow {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--fb-text-secondary);
   margin-bottom: 6px;
 }
@@ -129,7 +129,7 @@ const quotes = computed(() =>
   background: var(--fb-blue-soft);
   color: var(--fb-blue);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.7;
   transition: background var(--dur-fast) ease;
 }

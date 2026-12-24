@@ -5,7 +5,7 @@
  */
 export function parseSseBuffer(buffer) {
   const events = []
-  let rest = buffer
+  let rest = buffer.replace(/\r\n/g, '\n')
   let boundary
   while ((boundary = rest.indexOf('\n\n')) !== -1) {
     const block = rest.slice(0, boundary)

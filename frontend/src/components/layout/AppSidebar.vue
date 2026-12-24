@@ -56,7 +56,7 @@ const emit = defineEmits(['navigate'])
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
-  width: 300px;
+  width: 272px;
   padding: 16px 12px;
   display: flex;
   flex-direction: column;
@@ -84,7 +84,7 @@ const emit = defineEmits(['navigate'])
 .logo-text {
   font-family: var(--fb-font-display);
   font-size: 27px;
-  font-weight: 600;
+  font-weight: 700;
   background: var(--fb-gradient);
   -webkit-background-clip: text;
   background-clip: text;
@@ -93,7 +93,7 @@ const emit = defineEmits(['navigate'])
 }
 .logo small {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .new-chat {
   margin: 20px 4px 16px;
@@ -123,7 +123,7 @@ nav {
 .nav-item.active {
   background: var(--fb-surface);
   box-shadow: var(--fb-shadow-card);
-  font-weight: 600;
+  font-weight: 700;
 }
 .nav-item.active::before {
   content: '';
@@ -137,6 +137,7 @@ nav {
 }
 .nav-icon {
   width: 36px;
+  flex-shrink: 0;
   height: 36px;
   border-radius: 50%;
   background: var(--fb-blue-soft);
@@ -156,7 +157,7 @@ nav {
   background: var(--fb-chip);
   color: var(--fb-text-secondary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
 }
 .sidebar-end {
@@ -170,7 +171,7 @@ nav {
   width: 100%;
   padding: 12px;
   text-align: left;
-  font-weight: 600;
+  font-weight: 700;
   transition: background var(--dur-fast) ease;
 }
 .course:hover:not(:disabled) {

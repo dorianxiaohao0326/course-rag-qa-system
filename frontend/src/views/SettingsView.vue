@@ -161,7 +161,7 @@ fieldset {
   display: block;
   margin-top: 20px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .field input,
 .model-list {

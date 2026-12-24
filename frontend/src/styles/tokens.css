@@ -1,7 +1,7 @@
 /*
  * 设计令牌：参考 git-wrapped.com 的颜色美学与质感。
  * 暖米白纸面 + 纯黑墨色 + 荧光柠檬绿点火 + GitHub 贡献绿阶梯，
- * 粗黑描边与硬偏移阴影的贴纸感；深色模式即其黑色色块语言。
+ * 粗黑描边与硬偏移阴影的贴纸感；只做浅色模式。
  * 变量名沿用 --fb-* 以兼容组件，语义已切换为新体系。
  */
 :root {
@@ -49,13 +49,13 @@
   --fb-shadow-pop: 6px 6px 0 #0b0b0b;
   --fb-shadow-header: none;
 
-  --fb-font: Inter, "Segoe UI", "Helvetica Neue", Helvetica, Arial,
-    "PingFang SC", "Microsoft YaHei", sans-serif;
-  --fb-font-display: Inter, "Segoe UI", "Helvetica Neue", Helvetica, Arial,
-    "PingFang SC", "Microsoft YaHei", sans-serif;
-  --fb-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --fb-gradient: linear-gradient(135deg, #0b0b0b, #23231c);
-  --fb-gradient-soft: linear-gradient(135deg, rgba(215, 255, 62, 0.28), rgba(125, 231, 155, 0.22));
+  --fb-font: "Inter Variable", Inter, "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --fb-font-display: "Archivo Variable", Archivo, "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --fb-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fb-gradient: #0b0b0b;
+  --fb-gradient-soft: #eef9c8;
   --fb-glass: #f4f3eb;
   --fb-hairline: #0b0b0b;
   --ease-out: cubic-bezier(0.22, 0.9, 0.3, 1);
@@ -64,41 +64,4 @@
   --dur-med: 0.28s;
   --dur-slow: 0.45s;
   color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-  --fb-blue: #d7ff3e;
-  --fb-blue-hover: #e4ff70;
-  --fb-blue-active: #d7ff3e;
-  --fb-blue-soft: #2a330f;
-  --fb-blue-soft-hover: #37420f;
-  --fb-on-accent: #0b0b0b;
-
-  --fb-bg: #0b0b0b;
-  --fb-surface: #161613;
-  --fb-surface-hover: #201f1a;
-  --fb-chip: #23231d;
-  --fb-chip-hover: #2e2e26;
-  --fb-input-bg: #1c1c17;
-  --fb-form-bg: #1c1c17;
-
-  --fb-text: #f4f3eb;
-  --fb-text-secondary: #a9a99c;
-  --fb-text-placeholder: #8a8a80;
-  --fb-divider: #33332a;
-  --fb-border: #f4f3eb;
-
-  --fb-danger-soft: #4a1f1a;
-  --fb-danger-text: #ff9d8a;
-  --fb-warning-soft: #453a10;
-  --fb-warning-text: #ffe27a;
-  --fb-mark: #5a6b12;
-
-  --fb-glass: #0b0b0b;
-  --fb-hairline: #f4f3eb;
-  --fb-shadow-card: 4px 4px 0 rgba(215, 255, 62, 0.55);
-  --fb-shadow-pop: 6px 6px 0 rgba(215, 255, 62, 0.55);
-  --fb-gradient: linear-gradient(135deg, #d7ff3e, #9fe870);
-  --fb-gradient-soft: linear-gradient(135deg, rgba(215, 255, 62, 0.14), rgba(43, 216, 79, 0.12));
-  color-scheme: dark;
 }

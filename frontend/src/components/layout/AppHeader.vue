@@ -1,13 +1,12 @@
 <script setup>
-import { ChevronRight, Moon, PanelLeft, Sun } from '@lucide/vue'
+import { ChevronRight, PanelLeft } from '@lucide/vue'
 
 defineProps({
   title: { type: String, required: true },
   online: Boolean,
   busy: Boolean,
-  theme: { type: String, default: 'light' },
 })
-const emit = defineEmits(['open-menu', 'open-settings', 'toggle-theme'])
+const emit = defineEmits(['open-menu', 'open-settings'])
 </script>
 
 <template>
@@ -18,14 +17,6 @@ const emit = defineEmits(['open-menu', 'open-settings', 'toggle-theme'])
     <span class="crumb">软件工程</span>
     <ChevronRight :size="15" class="crumb-sep" />
     <strong>{{ title }}</strong>
-    <button
-      class="icon-btn theme"
-      :aria-label="theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'"
-      @click="emit('toggle-theme')"
-    >
-      <Sun v-if="theme === 'dark'" :size="19" />
-      <Moon v-else :size="19" />
-    </button>
     <button class="mode" :disabled="busy" @click="emit('open-settings')">
       <i :class="{ online }"></i>{{ online ? '在线模式' : '本地模式' }}
     </button>
@@ -52,7 +43,7 @@ const emit = defineEmits(['open-menu', 'open-settings', 'toggle-theme'])
   color: var(--fb-text-secondary);
 }
 strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 .icon-btn {
   width: 40px;
@@ -69,10 +60,8 @@ strong {
 .mobile {
   display: none;
 }
-.theme {
-  margin-left: auto;
-}
 .mode {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -80,7 +69,7 @@ strong {
   border-radius: var(--fb-radius-pill);
   background: var(--fb-chip);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   transition: background var(--dur-fast) ease;
 }
 .mode:hover:not(:disabled) {

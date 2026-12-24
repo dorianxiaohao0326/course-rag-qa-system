@@ -48,7 +48,7 @@ const emit = defineEmits(['toggle', 'clear'])
   gap: 6px;
   color: var(--fb-text-secondary);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .chip {
   max-width: 220px;
@@ -57,7 +57,7 @@ const emit = defineEmits(['toggle', 'clear'])
   background: var(--fb-surface);
   border: 1.5px solid var(--fb-border);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

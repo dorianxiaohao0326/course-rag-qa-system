@@ -13,7 +13,7 @@ const emit = defineEmits(['toggle'])
 
 <template>
   <div class="evidence">
-    <button class="evidence-head" @click="emit('toggle', hit.rank)">
+    <button class="evidence-head" :aria-expanded="expanded" @click="emit('toggle', hit.rank)">
       <span class="rank">{{ hit.rank }}</span>
       <span class="evidence-meta">
         <strong>{{ hit.filename }}</strong>
@@ -66,7 +66,7 @@ const emit = defineEmits(['toggle'])
   overflow-wrap: anywhere;
 }
 .evidence-meta strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 .evidence-meta small {
   margin-top: 1px;
@@ -96,7 +96,7 @@ const emit = defineEmits(['toggle'])
   background: var(--fb-blue-soft);
   color: var(--fb-blue-active);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 .chevron {
@@ -137,10 +137,15 @@ const emit = defineEmits(['toggle'])
 .source-wrap {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--dur-med) var(--ease-out);
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-med) var(--ease-out),
+    visibility 0s linear var(--dur-med);
 }
 .source-wrap.open {
   grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--dur-med) var(--ease-out);
 }
 .source-wrap .source {
   overflow: hidden;
@@ -158,7 +163,7 @@ const emit = defineEmits(['toggle'])
 .signals i {
   font-style: normal;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 1px 8px;
   border-radius: var(--fb-radius-pill);
   background: var(--fb-gradient-soft);

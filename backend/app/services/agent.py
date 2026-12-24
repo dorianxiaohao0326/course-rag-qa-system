@@ -218,6 +218,14 @@ class AgentService:
         return selected, missing, tool_stats
 
     def stream(self, data, settings):
+        try:
+            yield from self._stream(data, settings)
+        except Problem as exc:
+            yield event("error", dict(code=exc.error["code"], message=exc.error["message"]))
+        except Exception:
+            yield event("error", dict(code="INTERNAL_ERROR", message="服务异常，请稍后重试"))
+
+    def _stream(self, data, settings):
         started = monotonic()
         question, k, document_ids, history = validate_agent(data)
         subqueries, topics, contextual = plan_subqueries(question, history)
@@ -230,7 +238,11 @@ class AgentService:
             id="search", label="在知识库中检索", status="running",
             detail="；".join(subqueries)))
         hits, missing, tool_stats = self._retrieve(index, subqueries, topics, k, document_ids)
+        seen_queries = set()
         for stat in tool_stats:
+            if stat["query"] in seen_queries:
+                continue
+            seen_queries.add(stat["query"])
             yield event("tool", stat)
         yield event("step", dict(
             id="search", label="在知识库中检索", status="done",

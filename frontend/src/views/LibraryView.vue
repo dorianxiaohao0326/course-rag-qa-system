@@ -20,6 +20,7 @@ const emit = defineEmits([
 
 <template>
   <div>
+    <span class="eyebrow">KNOWLEDGE BASE →</span>
     <h1>知识库</h1>
     <p class="subtitle">导入课程资料后，Agent 即可在问答和检索中引用原文。</p>
 
@@ -75,7 +76,7 @@ const emit = defineEmits([
 .link {
   color: var(--fb-blue);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 4px 6px;
   border-radius: var(--fb-radius-control);
 }
@@ -84,5 +85,16 @@ const emit = defineEmits([
 }
 .empty {
   padding: 8px 2px;
+}
+</style>
+
+<style scoped>
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--fb-text-secondary);
+}
+h1 {
+  font-size: clamp(36px, 5vw, 52px);
 }
 </style>

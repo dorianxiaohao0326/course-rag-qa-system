@@ -67,7 +67,7 @@ li.running .step-icon {
 }
 .step-body strong {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .step-body small {
   margin-top: 1px;

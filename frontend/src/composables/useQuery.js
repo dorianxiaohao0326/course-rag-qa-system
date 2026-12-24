@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { queryCourse } from '../api/courseApi.js'
 import { clearHistory, loadHistory, recordHistory } from '../utils/history.js'
 
@@ -10,7 +10,13 @@ import { clearHistory, loadHistory, recordHistory } from '../utils/history.js'
 export function useQuery(task) {
   const question = ref('')
   const asked = ref('')
-  const result = ref(null)
+  const rawResult = ref(null)
+  const result = computed({
+    get: () => rawResult.value && minScore.value > 0
+      ? { ...rawResult.value, hits: rawResult.value.hits.filter((h) => h.score >= minScore.value) }
+      : rawResult.value,
+    set: (value) => { rawResult.value = value },
+  })
   const topK = ref(3)
   const openedRank = ref(null)
   const documentIds = ref([])
@@ -20,7 +26,7 @@ export function useQuery(task) {
   function ask(mode, text = question.value) {
     if (!text.trim()) return
     task.run(async () => {
-      result.value = await queryCourse({
+      rawResult.value = await queryCourse({
         question: text,
         task: mode === 'search' ? 'search' : 'answer',
         topK: topK.value,
@@ -29,8 +35,10 @@ export function useQuery(task) {
       })
       asked.value = text
       openedRank.value = null
-      question.value = ''
-      history.value = recordHistory(text)
+      if (mode !== 'search') {
+        question.value = ''
+        history.value = recordHistory(text)
+      }
     })
   }
 
@@ -55,7 +63,7 @@ export function useQuery(task) {
   function reset() {
     question.value = ''
     asked.value = ''
-    result.value = null
+    rawResult.value = null
     openedRank.value = null
   }
 

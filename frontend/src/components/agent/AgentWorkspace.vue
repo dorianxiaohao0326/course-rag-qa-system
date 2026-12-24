@@ -4,7 +4,7 @@ import { ArrowUpRight, BookOpen, History, Trash2, Upload } from '@lucide/vue'
 import AgentMessage from './AgentMessage.vue'
 import QuestionComposer from '../query/QuestionComposer.vue'
 import ScopePicker from '../query/ScopePicker.vue'
-import BooksIllustration from '../illustrations/BooksIllustration.vue'
+import ContributionGrid from '../illustrations/ContributionGrid.vue'
 
 /**
  * RAG Agent 对话工作区：空状态引导、多轮消息流、资料范围与输入框。
@@ -28,10 +28,13 @@ const emit = defineEmits([
 
 const thread = ref(null)
 watch(
-  () => props.messages.map((m) => m.content).join('').length,
+  () => props.messages.map((m) => m.content.length + m.steps.length + m.tools.length).join(','),
   async () => {
+    const nearBottom =
+      window.innerHeight + window.scrollY >= document.body.scrollHeight - 320
+    if (!nearBottom && props.messages.length > 1) return
     await nextTick()
-    thread.value?.scrollIntoView({ block: 'end', behavior: 'smooth' })
+    thread.value?.scrollIntoView({ block: 'end', behavior: 'auto' })
   },
 )
 </script>
@@ -47,9 +50,12 @@ watch(
     />
 
     <div v-if="!messages.length" class="card intro">
-      <BooksIllustration />
-      <h1>今天想复习什么？</h1>
-      <p>我是课程知识库 Agent，会规划检索、阅读证据，再流式生成带引用的回答。</p>
+      <div class="intro-main">
+        <span class="eyebrow">COURSE RAG AGENT →</span>
+        <h1>你的课程。<br />问它就行。</h1>
+        <p>规划检索、阅读证据、流式生成，每条结论都带引用原文。</p>
+      </div>
+      <ContributionGrid class="intro-grid" />
       <div v-if="!docs.length" class="intro-actions">
         <button class="btn btn-primary" :disabled="busy" @click="emit('pick')">
           <Upload :size="17" />导入课程资料
@@ -123,38 +129,50 @@ watch(
 }
 .intro {
   margin: auto 0;
-  padding: 52px 36px;
-  animation: rise-in var(--dur-med) var(--ease-out) both;
-  text-align: center;
+  padding: 48px 44px;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  gap: 36px;
+  animation: rise-in var(--dur-med) var(--ease-out) backwards;
+}
+.intro-main .eyebrow {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--fb-text-secondary);
+}
+.intro-grid {
+  justify-self: end;
+  transform: rotate(-1.5deg);
 }
 .intro h1 {
-  margin-top: 22px;
-  font-size: 36px;
-  background: var(--fb-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  margin: 0;
+  font-size: clamp(42px, 6vw, 64px);
+  line-height: 1.04;
 }
 .intro :deep(svg) {
   animation: float-y 5s ease-in-out infinite;
-  filter: drop-shadow(0 14px 22px rgba(24, 119, 242, 0.16));
+  
 }
 .intro p {
-  margin-top: 8px;
+  margin-top: 20px;
+  font-size: 17px;
+  max-width: 420px;
 }
 .intro-actions {
+  grid-column: 1 / -1;
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 26px;
+  margin-top: 30px;
 }
 .suggestions {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 9px;
-  margin-top: 26px;
+  margin-top: 30px;
 }
 .suggestions button {
   display: inline-flex;
@@ -164,16 +182,16 @@ watch(
   border-radius: var(--fb-radius-pill);
   background: var(--fb-chip);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .suggestions button:hover:not(:disabled) {
   background: var(--fb-blue-soft);
   color: var(--fb-blue-active);
 }
 .history {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 22px;
@@ -186,7 +204,7 @@ watch(
   gap: 5px;
   color: var(--fb-text-secondary);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .history-item {
   max-width: 240px;
@@ -219,18 +237,20 @@ watch(
 .link {
   color: var(--fb-blue);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 4px 6px;
 }
 .link:hover:not(:disabled) {
   text-decoration: underline;
 }
-@media (max-width: 800px) {
+@media (max-width: 1100px) {
   .intro {
-    padding: 28px 18px;
+    grid-template-columns: 1fr;
+    padding: 32px 24px;
+    gap: 24px;
   }
-  .intro h1 {
-    font-size: 24px;
+  .intro-grid {
+    justify-self: start;
   }
 }
 </style>

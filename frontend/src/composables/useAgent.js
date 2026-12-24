@@ -17,8 +17,9 @@ export function useAgent(task) {
 
   function conversationHistory() {
     return messages.value
-      .filter((m) => m.content)
+      .filter((m) => m.content && (m.role === 'user' || ['answered', 'partial'].includes(m.status)))
       .slice(-6)
+      .filter((m, i, arr) => i > 0 || m.role === 'user' || arr.length === 1)
       .map((m) => ({ role: m.role, content: m.content }))
   }
 
@@ -43,6 +44,7 @@ export function useAgent(task) {
       elapsedMs: null,
     }
     messages.value.push(reply)
+    const live = messages.value[messages.value.length - 1]
     streaming.value = true
     controller = new AbortController()
     try {
@@ -75,17 +77,22 @@ export function useAgent(task) {
         buffer += decoder.decode(value, { stream: true })
         const parsed = parseSseBuffer(buffer)
         buffer = parsed.rest
-        for (const { event, data } of parsed.events) applyEvent(reply, event, data)
+        for (const { event, data } of parsed.events) applyEvent(live, event, data)
       }
-      if (reply.status === 'streaming') reply.status = 'done'
+      buffer += decoder.decode()
+      if (buffer.trim()) {
+        const tail = parseSseBuffer(buffer + '\n\n')
+        for (const { event, data } of tail.events) applyEvent(live, event, data)
+      }
+      if (live.status === 'streaming') live.status = 'done'
       history.value = recordHistory(question)
     } catch (error) {
       if (error.name === 'AbortError') {
-        reply.status = 'stopped'
-        if (!reply.content) reply.content = '已停止生成。'
+        live.status = 'stopped'
+        if (!live.content) live.content = '已停止生成。'
       } else {
-        reply.status = 'error'
-        reply.content = reply.content || error.message
+        live.status = 'error'
+        live.content = live.content || error.message
         task.error.value = error.message
       }
     } finally {

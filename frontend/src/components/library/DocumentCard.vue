@@ -61,7 +61,7 @@ const emit = defineEmits(['remove', 'preview'])
   overflow-wrap: anywhere;
 }
 .doc-meta strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 .doc-meta small {
   margin-top: 1px;

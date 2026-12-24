@@ -31,14 +31,31 @@ function toggle(rank) {
   openedRank.value = openedRank.value === rank ? null : rank
 }
 
+const copyFailed = ref(false)
 async function copyAnswer() {
   try {
-    await navigator.clipboard.writeText(props.message.content)
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(props.message.content)
+    } else {
+      const area = document.createElement('textarea')
+      area.value = props.message.content
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      area.select()
+      const ok = document.execCommand('copy')
+      area.remove()
+      if (!ok) throw new Error('copy failed')
+    }
     copied.value = true
-    setTimeout(() => (copied.value = false), 1600)
+    copyFailed.value = false
   } catch {
-    // 剪贴板不可用时静默，用户仍可手动选择文本。
+    copyFailed.value = true
   }
+  setTimeout(() => {
+    copied.value = false
+    copyFailed.value = false
+  }, 1800)
 }
 
 function exportMarkdown() {
@@ -76,7 +93,7 @@ function exportMarkdown() {
       <span v-if="!streaming && message.content" class="actions">
         <button class="action" @click="copyAnswer">
           <Check v-if="copied" :size="15" /><Copy v-else :size="15" />
-          {{ copied ? '已复制' : '复制' }}
+          {{ copied ? '已复制' : copyFailed ? '复制失败' : '复制' }}
         </button>
         <button class="action" @click="exportMarkdown">
           <Download :size="15" />导出
@@ -87,7 +104,7 @@ function exportMarkdown() {
     <AgentSteps :steps="message.steps" />
     <div v-if="message.tools?.length" class="tools">
       <span v-for="(tool, i) in message.tools" :key="i" class="tool-chip">
-        <strong>search</strong> {{ tool.query }} · {{ tool.count }} 条 · {{ tool.elapsed_ms }}ms
+        <strong>检索</strong> {{ tool.query }} · {{ tool.count }} 条<template v-if="tool.elapsed_ms > 0"> · {{ tool.elapsed_ms }}ms</template>
       </span>
     </div>
     <p v-if="fallback" class="fallback">{{ fallback }}，已回退到本地摘录。</p>
@@ -144,7 +161,7 @@ function exportMarkdown() {
   border-radius: 18px;
   background: var(--fb-gradient);
   color: #fff;
-  box-shadow: 0 8px 22px rgba(24, 119, 242, 0.26);
+  
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -165,7 +182,7 @@ header {
   height: 38px;
   border-radius: 50%;
   background: var(--fb-gradient);
-  box-shadow: 0 6px 16px rgba(24, 119, 242, 0.3);
+  
   color: #fff;
   display: grid;
   place-items: center;
@@ -186,7 +203,7 @@ header {
   border-radius: var(--fb-radius-pill);
   background: var(--fb-chip);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .action:hover {
   background: var(--fb-chip-hover);
@@ -212,7 +229,7 @@ header {
   background: var(--fb-blue-soft);
   color: var(--fb-blue);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.7;
 }
 .ref:hover {
@@ -248,7 +265,7 @@ h3 {
   border-radius: var(--fb-radius-pill);
   background: var(--fb-chip);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .followups button:hover:not(:disabled) {
   background: var(--fb-blue-soft);
@@ -280,6 +297,6 @@ h3 {
 .tool-chip strong {
   color: var(--fb-blue);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-weight: 600;
+  font-weight: 700;
 }
 </style>

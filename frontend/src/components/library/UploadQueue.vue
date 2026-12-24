@@ -52,7 +52,7 @@ const LABELS = {
   overflow-wrap: anywhere;
 }
 .queue-meta strong {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 14px;
 }
 .ok {

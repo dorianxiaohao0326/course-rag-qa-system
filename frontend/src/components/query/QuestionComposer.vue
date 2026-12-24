@@ -37,6 +37,7 @@ function onEnter(event) {
     <form class="card composer" @submit.prevent="emit('submit')">
       <textarea
         ref="input"
+        aria-label="输入问题"
         :value="question"
         maxlength="500"
         rows="2"
@@ -50,7 +51,7 @@ function onEnter(event) {
         @keydown.enter.exact="onEnter"
       ></textarea>
       <footer>
-        <button type="button" class="chip" :disabled="busy" @click="emit('pick')">
+        <button v-if="mode !== 'search'" type="button" class="chip" :disabled="busy" @click="emit('pick')">
           <Paperclip :size="16" />添加资料
         </button>
         <label class="chip">
@@ -117,8 +118,8 @@ function onEnter(event) {
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .composer:focus-within {
-  border-color: rgba(24, 119, 242, 0.45);
-  box-shadow: 0 0 0 4px rgba(24, 119, 242, 0.12), 0 18px 40px rgba(16, 24, 40, 0.1);
+  border-color: var(--ink);
+  
 }
 textarea {
   width: 100%;
@@ -154,7 +155,7 @@ footer {
   border-radius: var(--fb-radius-pill);
   background: var(--fb-chip);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   transition: background var(--dur-fast) ease;
 }
 button.chip:hover:not(:disabled),
@@ -164,7 +165,7 @@ label.chip:hover {
 .chip select {
   border: 0;
   background: none;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 .chip.slider input {
@@ -173,7 +174,7 @@ label.chip:hover {
 }
 .send {
   margin-left: auto;
-  box-shadow: 0 6px 16px rgba(24, 119, 242, 0.3);
+  
   transition: transform 0.15s ease, background 0.15s ease;
   width: 40px;
   height: 40px;

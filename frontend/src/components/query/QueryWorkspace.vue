@@ -3,7 +3,7 @@ import { ArrowUpRight, BookOpen, Search, Upload } from '@lucide/vue'
 import AnswerPanel from './AnswerPanel.vue'
 import QuestionComposer from './QuestionComposer.vue'
 import ScopePicker from './ScopePicker.vue'
-import BooksIllustration from '../illustrations/BooksIllustration.vue'
+import ContributionGrid from '../illustrations/ContributionGrid.vue'
 
 /**
  * 问答与检索共用的工作区：空状态引导、结果面板、底部输入框。
@@ -48,7 +48,7 @@ const emit = defineEmits([
       @clear="emit('clear-scope')"
     />
     <div v-if="!result" class="card intro">
-      <BooksIllustration v-if="mode === 'chat'" />
+      <ContributionGrid v-if="mode === 'chat'" />
       <span v-else class="intro-icon"><Search :size="34" /></span>
       <h1>{{ mode === 'search' ? '检索调试' : '今天想复习什么？' }}</h1>
       <p>
@@ -112,9 +112,9 @@ const emit = defineEmits([
 }
 .intro {
   margin: auto 0;
-  padding: 52px 36px;
-  animation: rise-in var(--dur-med) var(--ease-out) both;
-  text-align: center;
+  padding: 48px 44px;
+  text-align: left;
+  animation: rise-in var(--dur-med) var(--ease-out) backwards;
 }
 .intro-icon {
   width: 72px;
@@ -127,19 +127,14 @@ const emit = defineEmits([
   place-items: center;
 }
 .intro h1 {
-  margin-top: 22px;
-  font-size: 36px;
-  background: var(--fb-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  margin-top: 18px;
+  font-size: clamp(36px, 5vw, 52px);
 }
 .intro p {
   margin-top: 8px;
 }
 .intro-actions {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 26px;
@@ -147,7 +142,6 @@ const emit = defineEmits([
 .suggestions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 9px;
   margin-top: 26px;
 }
@@ -159,7 +153,7 @@ const emit = defineEmits([
   border-radius: var(--fb-radius-pill);
   background: var(--fb-chip);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   transition: background var(--dur-fast) ease;
 }
 .suggestions button:hover:not(:disabled) {

@@ -11,7 +11,7 @@ def compare_topics(question):
     q = question.strip(" ？?。")
     if not re.search("比较|对比|区别|不同|差异|异同|区别在哪", q):
         return []
-    q = re.sub(r"^(请问|请|比较|对比|一下|简述|分析|\s)+", "", q)
+    q = re.sub(r"^(请问|请|比较|对比|一下|简述|分析|什么是|何为|\s)+", "", q)
     parts = re.split("与|和|及|、", q, maxsplit=1)
     if len(parts) != 2:
         return []
