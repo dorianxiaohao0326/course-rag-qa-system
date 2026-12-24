@@ -1,0 +1,128 @@
+/* 全局基础样式：只放重置、排版与通用控件，页面样式在各组件内 scoped。 */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fb-font);
+  font-size: 15px;
+  color: var(--fb-text);
+  background: var(--fb-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--fb-blue);
+  outline-offset: 1px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+p {
+  color: var(--fb-text-secondary);
+  line-height: 1.6;
+}
+
+small {
+  display: block;
+  color: var(--fb-text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+/* Facebook 式按钮：主按钮品牌蓝，次按钮浅灰底。 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--fb-radius-control);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--fb-blue);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--fb-blue-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--fb-blue-active);
+}
+
+.btn-secondary {
+  background: var(--fb-chip);
+  color: var(--fb-text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--fb-chip-hover);
+}
+
+/* Facebook 式卡片：白底、8px 圆角、极轻投影。 */
+.card {
+  background: var(--fb-surface);
+  border-radius: var(--fb-radius-card);
+  box-shadow: var(--fb-shadow-card);
+}

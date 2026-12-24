@@ -1,0 +1,41 @@
+/*
+ * Facebook 风格设计令牌。
+ * 取色对齐 Facebook 桌面端：品牌蓝、灰色页面底、白色卡片、
+ * 浅灰描边与次要文字。组件只引用变量，不写死颜色。
+ */
+:root {
+  --fb-blue: #1877f2;
+  --fb-blue-hover: #166fe5;
+  --fb-blue-active: #1464d2;
+  --fb-blue-soft: #e7f3ff;
+  --fb-blue-soft-hover: #dbeafe;
+
+  --fb-bg: #f0f2f5;
+  --fb-surface: #ffffff;
+  --fb-surface-hover: #f2f2f2;
+  --fb-chip: #e4e6eb;
+  --fb-chip-hover: #d8dadf;
+  --fb-input-bg: #f0f2f5;
+  --fb-form-bg: #f5f6f7;
+
+  --fb-text: #050505;
+  --fb-text-secondary: #65676b;
+  --fb-text-placeholder: #606770;
+  --fb-divider: #ced0d4;
+  --fb-border: #dddfe2;
+
+  --fb-success: #31a24c;
+  --fb-danger: #e41e3f;
+  --fb-danger-soft: #ffebe9;
+  --fb-warning-soft: #fff4e0;
+
+  --fb-radius-card: 8px;
+  --fb-radius-control: 6px;
+  --fb-radius-pill: 999px;
+  --fb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.12);
+  --fb-shadow-pop: 0 2px 12px rgba(0, 0, 0, 0.16);
+  --fb-shadow-header: 0 1px 4px rgba(0, 0, 0, 0.1);
+
+  --fb-font: "Segoe UI", "Helvetica Neue", Helvetica, Arial,
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+}

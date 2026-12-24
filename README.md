@@ -14,7 +14,22 @@ python run.py
 
 首次启动需要联网安装前端依赖。后续只需在已激活的环境中运行 `python run.py`。启动器在依赖目录缺失时执行 npm ci，构建 Vue 后由 Flask 提供页面和 API。访问 [本机应用](http://127.0.0.1:5000/) 或 [健康检查](http://127.0.0.1:5000/api/health)，用 Ctrl+C 停止。端口 5000 需空闲。Windows 已联调，Linux 运行结果待验证。
 
-前端开发时保持 Flask 运行，在 frontend 目录执行 `npm run dev`，访问 Vite 输出的地址。修改后端代码需要重启 Flask。
+前端开发时保持 Flask 运行，在 frontend 目录执行 `npm run dev`，访问 Vite 输出的地址。修改后端代码需要重启 Flask。前端工具函数测试在 frontend 目录执行 `npm test`。
+
+## 前端结构
+
+Vue 3 单页应用，视觉采用 Facebook 风格（品牌蓝、灰色页面底、白色卡片），设计令牌集中在 `frontend/src/styles/tokens.css`，组件样式各自 scoped。代码按职责拆分，`App.vue` 只做布局与接线：
+
+```text
+frontend/src/
+├── api/          HTTP 请求、错误映射与接口函数（与架构文档契约对应）
+├── composables/  知识库、问答/检索、模型设置与异步任务状态
+├── views/        课程问答、知识库、检索调试、模型设置四个页面
+├── components/   布局、问答（输入框/回答/证据卡）、知识库与通用组件
+├── config/       导航与推荐问题
+├── styles/       设计令牌与全局基础样式
+└── utils/        引用位置格式化、回答引用切分等纯函数（有单测）
+```
 
 
 ## 配置 OpenAI 或兼容中转站
