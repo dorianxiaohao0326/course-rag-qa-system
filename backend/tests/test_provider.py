@@ -17,7 +17,8 @@ def client(tmp_path, monkeypatch):
     sent = []
 
     async def dns(loop, host, port, **kwargs):
-        return [(None, None, None, None, ("93.184.216.34", port))]
+        ip = "10.1.2.3" if host in ("token.nbu.edu.cn", "private.example") else "93.184.216.34"
+        return [(None, None, None, None, (ip, port))]
 
     def handler(req):
         sent.append(req)
@@ -43,7 +44,8 @@ def client(tmp_path, monkeypatch):
     return create_app(tmp_path / "course.sqlite3").test_client(), sent
 
 
-@pytest.mark.parametrize("base", ["https://api.openai.com/v1", "https://relay.example/custom/v1/"])
+@pytest.mark.parametrize("base", ["https://api.openai.com/v1", "https://relay.example/custom/v1/",
+                                  "https://token.nbu.edu.cn/v1/"])
 def test_provider(client, base):
     c, sent = client
     patch = dict(base_url=base, api_key="dummy", consent=True, model="demo")
@@ -81,6 +83,14 @@ def test_manual_model_and_validation(client):
     for url in ("http://relay.example", "https://relay.example/v1?key=x", "https://relay.example/v1/models"):
         assert c.post("/api/config/test", json=dict(patch, base_url=url)).status_code == 400
     assert len(sent) == 2
+
+
+@pytest.mark.parametrize("base", ["https://private.example/v1", "https://token.nbu.edu.cn/v2",
+                                  "https://token.nbu.edu.cn:8443/v1"])
+def test_campus_scope(client, base):
+    c, sent = client
+    r = c.post("/api/config/models", json=dict(base_url=base, consent=True, api_key="dummy"))
+    assert r.status_code == 502 and not sent
 
 
 @pytest.mark.parametrize("model,code", [

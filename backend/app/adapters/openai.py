@@ -10,6 +10,17 @@ import httpx
 
 from ..domain import Problem, invalid
 
+NBU_BASE = "https://token.nbu.edu.cn/v1"
+CAMPUS_NETWORKS = tuple(ipaddress.ip_network(cidr) for cidr in
+                        ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
+
+
+def allowed_address(base, ip):
+    if ip.is_global and not ip.is_multicast:
+        return True
+    return base == NBU_BASE and any(ip in network for network in CAMPUS_NETWORKS)
+
+
 def base_url(value):
     try:
         url = urlsplit(value)
@@ -33,8 +44,8 @@ async def request_json(settings, path, payload):
     addresses = await asyncio.get_running_loop().getaddrinfo(
         url.host, url.port or 443, type=socket.SOCK_STREAM)
     ips = [ipaddress.ip_address(row[4][0]) for row in addresses]
-    if not ips or any(not ip.is_global or ip.is_multicast for ip in ips):
-        raise provider_error("仅支持公网 HTTPS 服务地址")
+    if not ips or not all(allowed_address(settings["base_url"], ip) for ip in ips):
+        raise provider_error("该地址解析到未允许的网络。宁波大学请使用 https://token.nbu.edu.cn/v1，其他服务请使用公网 HTTPS 地址")
     ip = next((v for v in ips if v.version == 4), ips[0])
     headers = {"Authorization": "Bearer " + settings["api_key"],
                "Host": url.netloc.decode(), "Accept": "application/json"}

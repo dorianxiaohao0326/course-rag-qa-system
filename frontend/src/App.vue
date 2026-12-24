@@ -214,7 +214,10 @@ function save(reset=false){
       <h1>模型设置</h1><p>支持 OpenAI 官方接口和兼容 Chat Completions 的中转站。</p>
       <form class="settings" @submit.prevent="save()">
         <fieldset :disabled="busy">
-        <div class="row"><h3>服务配置</h3><button type="button" class="outline" @click="editAddress(official)">使用 OpenAI 官方地址</button></div>
+        <div class="row"><h3>服务配置</h3><div class="actions">
+          <button type="button" class="outline" @click="editAddress('https://token.nbu.edu.cn/v1')">宁波大学</button>
+          <button type="button" class="outline" @click="editAddress(official)">使用 OpenAI 官方地址</button>
+        </div></div>
         <label>服务地址（Base URL）<input type="url" :value="url" @input="editAddress($event.target.value.trim())" required placeholder="https://api.openai.com/v1"></label>
         <p>填写服务商提供的 HTTPS 根地址，保留版本路径，无需添加 /chat/completions。</p>
         <label>API Key<input type="password" v-model.trim="key" @input="models=[];probe=''" autocomplete="off" :placeholder="savedKey?'已配置 · 留空保持不变':'请输入该服务专用密钥'"></label>
