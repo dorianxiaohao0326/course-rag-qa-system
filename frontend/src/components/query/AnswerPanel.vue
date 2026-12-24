@@ -37,6 +37,7 @@ const quotes = computed(() =>
       <div class="answer-head">
         <span class="answer-icon"><BookOpen :size="18" /></span>
         <strong>{{ answerStatusLabel(result) }}</strong>
+        <small v-if="result.elapsed_ms != null" class="elapsed">{{ result.elapsed_ms }} ms</small>
       </div>
       <p v-if="fallback" class="fallback">{{ fallback }}，已回退到本地摘录。</p>
       <p v-if="result.status === 'refused'" class="body">{{ result.answer }}</p>
@@ -108,7 +109,7 @@ const quotes = computed(() =>
   padding: 10px 14px;
   border-radius: var(--fb-radius-card);
   background: var(--fb-warning-soft);
-  color: #7a4d00;
+  color: var(--fb-warning-text);
   font-size: 14px;
   margin-bottom: 10px;
 }
@@ -139,5 +140,11 @@ h3 {
   margin: 22px 0 8px;
   padding-top: 16px;
   border-top: 1px solid var(--fb-divider);
+}
+</style>
+
+<style scoped>
+.elapsed {
+  margin-left: auto;
 }
 </style>

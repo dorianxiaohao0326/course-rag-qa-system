@@ -242,6 +242,9 @@ sequenceDiagram
 | GET /api/documents | 无 | 200，返回 documents 数组，按 created_at 倒序，空库返回空数组 |
 | DELETE /api/documents/{id} | 路径中的文档 ID | 200，返回 deleted_id，目标不存在返回 404。前端取消确认时不发请求 |
 | POST /api/query | QueryRequest | 200，返回 QueryResult，含正常拒答与降级 |
+| GET /api/stats | 无 | 200，返回资料数、片段数、总字数、格式分布与语料版本 |
+| GET /api/documents/{id} | offset、limit 查询参数 | 200，返回资料详情与片段分页，目标不存在返回 404 |
+| POST /api/agent/stream | AgentRequest | 200，SSE 事件流：step、sources、delta、replace、done、error |
 
 ### 4.1 配置与会话
 
@@ -277,7 +280,9 @@ ConfigPatch 可包含 mode（local 或 online）、base_url、model、api_key �
 {"question":"什么是回归测试？","top_k":3,"task":"answer"}
 ```
 
-question 必填，去除首尾空白后 1～500 字符。top_k 默认 3，仅允许 1～10 的整数。task 默认为 answer，search 表示纯检索。运行模式来自当前配置，不允许在查询中携带密钥。
+question 必填，去除首尾空白后 1～500 字符。top_k 默认 3，仅允许 1～10 的整数。task 默认为 answer，search 表示纯检索。可选 document_ids 限定资料范围，min_score 限定最低相似度。响应附带 elapsed_ms、corpus_revision 与 scoped，hits 附带 matched_terms。运行模式来自当前配置，不允许在查询中携带密钥。
+
+AgentRequest 含 question、top_k（默认 5）、可选 document_ids 与 history（最近多轮 user/assistant 消息，用于追问上下文补全）。Agent 先规划多路子查询并混合检索合并，再以 SSE 推送步骤、证据与回答增量；在线生成引用无效或服务异常时以 replace 事件回退本地摘录。导入时按 sha256 内容去重，重复导入返回 200 与 duplicate=true。
 
 ```json
 {

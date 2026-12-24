@@ -23,6 +23,7 @@ const text = computed(() =>
 
 <style scoped>
 .notice {
+  animation: rise-in 0.3s ease both;
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -37,7 +38,7 @@ const text = computed(() =>
 }
 .notice.error {
   background: var(--fb-danger-soft);
-  color: #a4133c;
+  color: var(--fb-danger-text);
 }
 .notice svg {
   margin-top: 2px;

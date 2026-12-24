@@ -1,11 +1,12 @@
 <script setup>
-import { FileText, Trash2 } from '@lucide/vue'
+import { Eye, FileText, Trash2 } from '@lucide/vue'
+import { formatCount, formatDate } from '../../utils/format.js'
 
 defineProps({
   doc: { type: Object, required: true },
   busy: Boolean,
 })
-const emit = defineEmits(['remove'])
+const emit = defineEmits(['remove', 'preview'])
 </script>
 
 <template>
@@ -13,10 +14,21 @@ const emit = defineEmits(['remove'])
     <span class="doc-icon"><FileText :size="20" /></span>
     <span class="doc-meta">
       <strong>{{ doc.filename }}</strong>
-      <small>{{ doc.format.toUpperCase() }} · {{ doc.chunk_count }} 个片段</small>
+      <small>
+        {{ doc.format.toUpperCase() }} · {{ doc.chunk_count }} 个片段 ·
+        {{ formatCount(doc.char_count) }} 字 · {{ formatDate(doc.created_at) }}
+      </small>
     </span>
     <button
-      class="delete"
+      class="icon-btn"
+      :disabled="busy"
+      aria-label="预览片段"
+      @click="emit('preview', doc)"
+    >
+      <Eye :size="17" />
+    </button>
+    <button
+      class="icon-btn delete"
       :disabled="busy"
       aria-label="删除"
       @click="emit('remove', doc)"
@@ -45,6 +57,7 @@ const emit = defineEmits(['remove'])
 }
 .doc-meta {
   min-width: 0;
+  margin-right: auto;
   overflow-wrap: anywhere;
 }
 .doc-meta strong {
@@ -53,8 +66,7 @@ const emit = defineEmits(['remove'])
 .doc-meta small {
   margin-top: 1px;
 }
-.delete {
-  margin-left: auto;
+.icon-btn {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -65,6 +77,10 @@ const emit = defineEmits(['remove'])
   transition:
     background 0.15s ease,
     color 0.15s ease;
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--fb-blue-soft);
+  color: var(--fb-blue);
 }
 .delete:hover:not(:disabled) {
   background: var(--fb-danger-soft);

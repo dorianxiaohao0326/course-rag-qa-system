@@ -1,0 +1,135 @@
+import { ref } from 'vue'
+import { parseSseBuffer } from '../utils/sse.js'
+import { clearHistory, loadHistory, recordHistory } from '../utils/history.js'
+
+const AGENT_URL = '/api/agent/stream'
+let nextId = 1
+
+/**
+ * RAG Agent 对话状态：多轮消息、流式增量、执行步骤与停止生成。
+ * 历史消息随请求发给后端做上下文补全，只包含本轮对话内容。
+ */
+export function useAgent(task) {
+  const messages = ref([])
+  const streaming = ref(false)
+  const history = ref(loadHistory())
+  let controller = null
+
+  function conversationHistory() {
+    return messages.value
+      .filter((m) => m.content)
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.content }))
+  }
+
+  async function send(text, { topK = 5, documentIds = [] } = {}) {
+    const question = text.trim()
+    if (!question || streaming.value) return
+    const historyPayload = conversationHistory()
+    messages.value.push({ id: nextId++, role: 'user', content: question })
+    const reply = {
+      id: nextId++,
+      role: 'assistant',
+      content: '',
+      steps: [],
+      hits: [],
+      citations: [],
+      followups: [],
+      status: 'streaming',
+      modeUsed: null,
+      reason: null,
+      elapsedMs: null,
+    }
+    messages.value.push(reply)
+    streaming.value = true
+    controller = new AbortController()
+    try {
+      const response = await fetch(AGENT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question,
+          top_k: topK,
+          document_ids: documentIds.length ? documentIds : undefined,
+          history: historyPayload,
+        }),
+        signal: controller.signal,
+      })
+      if (!response.ok || !response.body) {
+        let message = `请求失败（HTTP ${response.status}）`
+        try {
+          message = (await response.json())?.error?.message || message
+        } catch {
+          // 保留通用提示。
+        }
+        throw new Error(message)
+      }
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const parsed = parseSseBuffer(buffer)
+        buffer = parsed.rest
+        for (const { event, data } of parsed.events) applyEvent(reply, event, data)
+      }
+      if (reply.status === 'streaming') reply.status = 'done'
+      history.value = recordHistory(question)
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        reply.status = 'stopped'
+        if (!reply.content) reply.content = '已停止生成。'
+      } else {
+        reply.status = 'error'
+        reply.content = reply.content || error.message
+        task.error.value = error.message
+      }
+    } finally {
+      streaming.value = false
+      controller = null
+    }
+  }
+
+  function applyEvent(reply, event, data) {
+    if (event === 'step') {
+      const existing = reply.steps.find((step) => step.id === data.id)
+      if (existing) Object.assign(existing, data)
+      else reply.steps.push(data)
+    } else if (event === 'sources') {
+      reply.hits = data.hits
+    } else if (event === 'delta') {
+      reply.content += data.text
+    } else if (event === 'replace') {
+      reply.content = data.text
+      reply.reason = data.reason
+    } else if (event === 'done') {
+      reply.content = data.answer
+      reply.status = data.status
+      reply.modeUsed = data.mode_used
+      reply.reason = data.reason
+      reply.citations = data.citations
+      reply.followups = data.followups ?? []
+      reply.elapsedMs = data.elapsed_ms
+    } else if (event === 'error') {
+      reply.status = 'error'
+      task.error.value = data.message
+    }
+  }
+
+  function stop() {
+    controller?.abort()
+  }
+
+  function clear() {
+    stop()
+    messages.value = []
+  }
+
+  function wipeHistory() {
+    history.value = clearHistory()
+  }
+
+  return { messages, streaming, history, send, stop, clear, wipeHistory }
+}

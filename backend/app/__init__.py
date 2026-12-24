@@ -10,6 +10,7 @@ from werkzeug.exceptions import HTTPException
 from .domain import Problem
 from .repositories import SQLiteRepository
 from .routes import api_routes
+from .services.agent import AgentService
 from .services.config import ConfigService
 from .services.documents import DocumentService
 from .services.query import QueryService
@@ -23,7 +24,10 @@ def create_app(db_path=None):
     app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SAMESITE="Strict",
                       SESSION_COOKIE_HTTPONLY=True, MAX_CONTENT_LENGTH=21_000_000)
     repo = SQLiteRepository(Path(db_path) if db_path else ROOT / "data/index/course.sqlite3")
-    app.register_blueprint(api_routes(DocumentService(repo), QueryService(repo), ConfigService(os.environ)))
+    queries = QueryService(repo)
+    app.register_blueprint(api_routes(
+        DocumentService(repo), queries, ConfigService(os.environ),
+        AgentService(repo, queries)))
 
     @app.get("/")
     def home():

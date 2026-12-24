@@ -9,28 +9,42 @@ import LibraryView from './views/LibraryView.vue'
 import SearchView from './views/SearchView.vue'
 import SettingsView from './views/SettingsView.vue'
 import { PAGES } from './config/navigation.js'
+import { useAgent } from './composables/useAgent.js'
 import { useAsyncTask } from './composables/useAsyncTask.js'
 import { useDocuments } from './composables/useDocuments.js'
 import { useModelConfig, PROVIDER_PRESETS } from './composables/useModelConfig.js'
 import { useQuery } from './composables/useQuery.js'
+import { useTheme } from './composables/useTheme.js'
 
 /**
  * 应用外壳：只负责布局、视图切换与把各 composable 的状态接线到视图。
- * 业务状态分别在 useDocuments / useQuery / useModelConfig 中，
- * 异步提示统一由 useAsyncTask 承载。
+ * Agent 对话在 useAgent，检索在 useQuery，知识库在 useDocuments，
+ * 模型设置在 useModelConfig，异步提示统一由 useAsyncTask 承载。
  */
 const task = useAsyncTask()
 const { busy, notice, error, clearMessages } = task
+const { theme, toggle: toggleTheme } = useTheme()
 
 const query = useQuery(task)
-const { question, asked, result, topK, openedRank, ask, toggleSource, openSource } = query
+const {
+  question, asked, result, topK, openedRank, documentIds, minScore,
+  ask, toggleDocument, clearScope, toggleSource, openSource,
+} = query
+
+const agent = useAgent(task)
+const { messages, streaming, history } = agent
+const agentQuestion = ref('')
+const agentTopK = ref(5)
 
 const documents = useDocuments(task, {
   onChanged: () => {
     result.value = null
   },
 })
-const { docs, totalChunks, remainingSamples, upload, loadSamples, remove } = documents
+const {
+  docs, stats, queue, preview, totalChunks, remainingSamples,
+  upload, loadSamples, remove, openPreview, closePreview,
+} = documents
 
 const config = useModelConfig(task)
 const { cfg, url, model, apiKey, online, models, probe, savedKey } = config
@@ -44,9 +58,20 @@ const activePage = computed(() => PAGES.find((page) => page.id === tab.value))
 function navigate(id) {
   tab.value = id
   menuOpen.value = false
-  query.reset()
+  if (id !== 'chat') query.reset()
   clearMessages()
   config.clearKey()
+}
+
+function sendAgent(text = agentQuestion.value) {
+  const value = text.trim()
+  if (!value) return
+  agentQuestion.value = ''
+  agent.send(value, { topK: agentTopK.value, documentIds: documentIds.value })
+}
+
+function previewPage(offset) {
+  if (preview.value) openPreview(preview.value.document, Math.max(0, offset))
 }
 
 onMounted(() =>
@@ -76,56 +101,74 @@ onMounted(() =>
       :title="activePage.label"
       :online="cfg.mode === 'online'"
       :busy="busy"
+      :theme="theme"
       @open-menu="menuOpen = true"
       @open-settings="navigate('settings')"
+      @toggle-theme="toggleTheme"
     />
-    <section>
-      <NoticeBar :busy="busy" :notice="notice" :error="error" />
+    <section :key="tab" class="view-enter">
+      <NoticeBar :busy="busy && !streaming" :notice="notice" :error="error" />
 
       <ChatView
         v-if="tab === 'chat'"
+        :messages="messages"
+        :streaming="streaming"
         :busy="busy"
-        :doc-count="docs.length"
-        :question="question"
-        :top-k="topK"
-        :asked="asked"
-        :result="result"
-        :opened-rank="openedRank"
-        @update:question="question = $event"
-        @update:top-k="topK = $event"
-        @submit="ask('chat')"
-        @ask-suggestion="ask('chat', $event)"
+        :docs="docs"
+        :selected-ids="documentIds"
+        :question="agentQuestion"
+        :top-k="agentTopK"
+        :history="history"
+        @update:question="agentQuestion = $event"
+        @update:top-k="agentTopK = $event"
+        @submit="sendAgent()"
+        @stop="agent.stop"
+        @ask="sendAgent"
         @pick="picker.open()"
         @load-samples="loadSamples"
-        @toggle-source="toggleSource"
-        @open-source="openSource"
+        @toggle-doc="toggleDocument"
+        @clear-scope="clearScope"
+        @clear-history="agent.wipeHistory"
+        @clear-chat="agent.clear"
       />
       <LibraryView
         v-else-if="tab === 'library'"
         :docs="docs"
+        :stats="stats"
+        :queue="queue"
+        :preview="preview"
         :busy="busy"
         :has-remaining-samples="remainingSamples.length > 0"
         @pick="picker.open()"
         @drop-files="upload"
         @load-samples="loadSamples"
         @remove="remove"
+        @preview="openPreview"
+        @close-preview="closePreview"
+        @preview-page="previewPage"
       />
       <SearchView
         v-else-if="tab === 'search'"
         :busy="busy"
         :doc-count="docs.length"
+        :docs="docs"
+        :selected-ids="documentIds"
         :question="question"
         :top-k="topK"
+        :min-score="minScore"
         :asked="asked"
         :result="result"
         :opened-rank="openedRank"
         @update:question="question = $event"
         @update:top-k="topK = $event"
+        @update:min-score="minScore = $event"
         @submit="ask('search')"
         @pick="picker.open()"
         @load-samples="loadSamples"
         @toggle-source="toggleSource"
         @open-source="openSource"
+        @toggle-doc="toggleDocument"
+        @clear-scope="clearScope"
       />
       <SettingsView
         v-else
@@ -156,7 +199,7 @@ main {
   margin-left: 300px;
 }
 section {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 24px 20px 32px;
 }

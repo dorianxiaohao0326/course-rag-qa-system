@@ -1,13 +1,17 @@
 <script setup>
-import { ArrowUp, Paperclip } from '@lucide/vue'
+import { ArrowUp, Paperclip, Square } from '@lucide/vue'
 
 defineProps({
   question: { type: String, default: '' },
   topK: { type: Number, default: 3 },
+  minScore: { type: Number, default: 0 },
   busy: Boolean,
+  streaming: Boolean,
   mode: { type: String, default: 'chat' }, // chat | search
 })
-const emit = defineEmits(['update:question', 'update:topK', 'submit', 'pick'])
+const emit = defineEmits([
+  'update:question', 'update:topK', 'update:minScore', 'submit', 'pick', 'stop',
+])
 
 function onEnter(event) {
   if (event.isComposing) return
@@ -23,11 +27,11 @@ function onEnter(event) {
         :value="question"
         maxlength="500"
         rows="2"
-        :disabled="busy"
+        :disabled="busy && !streaming"
         :placeholder="
           mode === 'search'
             ? '输入要检索的关键词或问题…'
-            : '输入课程问题，例如：什么是回归测试？'
+            : '向知识库 Agent 提问，例如：什么是回归测试？'
         "
         @input="emit('update:question', $event.target.value)"
         @keydown.enter.exact="onEnter"
@@ -46,7 +50,29 @@ function onEnter(event) {
             <option v-for="i in 10" :key="i" :value="i">{{ i }}</option>
           </select>
         </label>
+        <label v-if="mode === 'search'" class="chip slider">
+          最低相似度 {{ minScore.toFixed(2) }}
+          <input
+            type="range"
+            min="0"
+            max="0.8"
+            step="0.05"
+            :value="minScore"
+            aria-label="最低相似度"
+            @input="emit('update:minScore', Number($event.target.value))"
+          />
+        </label>
         <button
+          v-if="streaming"
+          type="button"
+          class="send stop"
+          aria-label="停止生成"
+          @click="emit('stop')"
+        >
+          <Square :size="17" />
+        </button>
+        <button
+          v-else
           class="send"
           :disabled="busy || !question.trim()"
           :aria-label="mode === 'search' ? '检索' : '发送'"
@@ -59,7 +85,7 @@ function onEnter(event) {
       {{
         mode === 'search'
           ? '相似度反映文本匹配程度，不代表答案正确率。'
-          : '回答依据已导入的资料生成，请结合原文核对。'
+          : 'Agent 会规划检索、阅读证据并流式生成带引用的回答，请结合原文核对。'
       }}
     </small>
   </div>
@@ -75,6 +101,11 @@ function onEnter(event) {
 }
 .composer {
   padding: 12px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.composer:focus-within {
+  border-color: rgba(24, 119, 242, 0.45);
+  box-shadow: 0 0 0 4px rgba(24, 119, 242, 0.12), 0 18px 40px rgba(16, 24, 40, 0.1);
 }
 textarea {
   width: 100%;
@@ -95,6 +126,7 @@ textarea:focus {
 footer {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
@@ -119,8 +151,14 @@ label.chip:hover {
   font-weight: 600;
   cursor: pointer;
 }
+.chip.slider input {
+  width: 90px;
+  accent-color: var(--fb-blue);
+}
 .send {
   margin-left: auto;
+  box-shadow: 0 6px 16px rgba(24, 119, 242, 0.3);
+  transition: transform 0.15s ease, background 0.15s ease;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -132,6 +170,10 @@ label.chip:hover {
 }
 .send:hover:not(:disabled) {
   background: var(--fb-blue-hover);
+  transform: translateY(-1px) scale(1.04);
+}
+.send.stop {
+  background: var(--fb-danger);
 }
 .send:disabled {
   background: var(--fb-chip);

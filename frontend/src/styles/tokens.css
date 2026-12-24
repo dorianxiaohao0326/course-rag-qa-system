@@ -1,7 +1,8 @@
 /*
- * Facebook 风格设计令牌。
+ * Facebook 风格设计令牌（含深色模式）。
  * 取色对齐 Facebook 桌面端：品牌蓝、灰色页面底、白色卡片、
- * 浅灰描边与次要文字。组件只引用变量，不写死颜色。
+ * 浅灰描边与次要文字；深色模式对齐 Facebook 深色主题。
+ * 组件只引用变量，不写死颜色。
  */
 :root {
   --fb-blue: #1877f2;
@@ -27,15 +28,59 @@
   --fb-success: #31a24c;
   --fb-danger: #e41e3f;
   --fb-danger-soft: #ffebe9;
+  --fb-danger-text: #a4133c;
   --fb-warning-soft: #fff4e0;
+  --fb-warning-text: #7a4d00;
+  --fb-mark: #fff3b0;
 
-  --fb-radius-card: 8px;
+  --fb-radius-card: 14px;
   --fb-radius-control: 6px;
   --fb-radius-pill: 999px;
-  --fb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.12);
-  --fb-shadow-pop: 0 2px 12px rgba(0, 0, 0, 0.16);
+  --fb-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 10px 30px rgba(16, 24, 40, 0.05);
+  --fb-shadow-pop: 0 24px 60px rgba(16, 24, 40, 0.18), 0 4px 16px rgba(16, 24, 40, 0.1);
   --fb-shadow-header: 0 1px 4px rgba(0, 0, 0, 0.1);
 
   --fb-font: "Segoe UI", "Helvetica Neue", Helvetica, Arial,
     "PingFang SC", "Microsoft YaHei", sans-serif;
+  --fb-font-display: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  --fb-gradient: linear-gradient(135deg, #1877f2 0%, #5b5bd6 58%, #9333ea 115%);
+  --fb-gradient-soft: linear-gradient(135deg, rgba(24, 119, 242, 0.12), rgba(147, 51, 234, 0.1));
+  --fb-glass: rgba(255, 255, 255, 0.72);
+  --fb-hairline: rgba(16, 24, 40, 0.07);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --fb-blue: #2d88ff;
+  --fb-blue-hover: #4294ff;
+  --fb-blue-active: #5aa1ff;
+  --fb-blue-soft: #263951;
+  --fb-blue-soft-hover: #2e4460;
+
+  --fb-bg: #18191a;
+  --fb-surface: #242526;
+  --fb-surface-hover: #3a3b3c;
+  --fb-chip: #3a3b3c;
+  --fb-chip-hover: #4e4f50;
+  --fb-input-bg: #3a3b3c;
+  --fb-form-bg: #3a3b3c;
+
+  --fb-text: #e4e6eb;
+  --fb-text-secondary: #b0b3b8;
+  --fb-text-placeholder: #b0b3b8;
+  --fb-divider: #3e4042;
+  --fb-border: #3e4042;
+
+  --fb-danger-soft: #4a2430;
+  --fb-danger-text: #ff8fa3;
+  --fb-warning-soft: #4a3a1a;
+  --fb-warning-text: #ffd88a;
+  --fb-mark: #6b5d1f;
+
+  --fb-glass: rgba(36, 37, 38, 0.72);
+  --fb-hairline: rgba(255, 255, 255, 0.08);
+  --fb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.28);
+  --fb-shadow-pop: 0 2px 12px rgba(0, 0, 0, 0.55);
+  --fb-shadow-header: 0 1px 4px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
 }

@@ -1,25 +1,36 @@
 <script setup>
 import DocumentCard from '../components/library/DocumentCard.vue'
+import DocumentPreview from '../components/library/DocumentPreview.vue'
+import StatsCards from '../components/library/StatsCards.vue'
 import UploadDropzone from '../components/library/UploadDropzone.vue'
+import UploadQueue from '../components/library/UploadQueue.vue'
 
 defineProps({
   docs: { type: Array, default: () => [] },
+  stats: { type: Object, default: null },
+  queue: { type: Array, default: () => [] },
+  preview: { type: Object, default: null },
   busy: Boolean,
   hasRemainingSamples: Boolean,
 })
-const emit = defineEmits(['pick', 'drop-files', 'load-samples', 'remove'])
+const emit = defineEmits([
+  'pick', 'drop-files', 'load-samples', 'remove', 'preview', 'close-preview', 'preview-page',
+])
 </script>
 
 <template>
   <div>
     <h1>知识库</h1>
-    <p class="subtitle">导入课程资料后，即可在问答和检索中使用。</p>
+    <p class="subtitle">导入课程资料后，Agent 即可在问答和检索中引用原文。</p>
+
+    <StatsCards :stats="stats" />
 
     <UploadDropzone
       :busy="busy"
       @pick="emit('pick')"
       @drop-files="emit('drop-files', $event)"
     />
+    <UploadQueue :queue="queue" />
 
     <div class="row">
       <h3>课程资料 · {{ docs.length }}</h3>
@@ -39,6 +50,14 @@ const emit = defineEmits(['pick', 'drop-files', 'load-samples', 'remove'])
       :doc="doc"
       :busy="busy"
       @remove="emit('remove', $event)"
+      @preview="emit('preview', $event)"
+    />
+
+    <DocumentPreview
+      :preview="preview"
+      :busy="busy"
+      @close="emit('close-preview')"
+      @page="emit('preview-page', $event)"
     />
   </div>
 </template>

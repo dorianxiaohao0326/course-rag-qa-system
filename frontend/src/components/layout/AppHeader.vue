@@ -1,12 +1,13 @@
 <script setup>
-import { ChevronRight, PanelLeft } from '@lucide/vue'
+import { ChevronRight, Moon, PanelLeft, Sun } from '@lucide/vue'
 
 defineProps({
   title: { type: String, required: true },
   online: Boolean,
   busy: Boolean,
+  theme: { type: String, default: 'light' },
 })
-const emit = defineEmits(['open-menu', 'open-settings'])
+const emit = defineEmits(['open-menu', 'open-settings', 'toggle-theme'])
 </script>
 
 <template>
@@ -17,6 +18,14 @@ const emit = defineEmits(['open-menu', 'open-settings'])
     <span class="crumb">软件工程</span>
     <ChevronRight :size="15" class="crumb-sep" />
     <strong>{{ title }}</strong>
+    <button
+      class="icon-btn theme"
+      :aria-label="theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'"
+      @click="emit('toggle-theme')"
+    >
+      <Sun v-if="theme === 'dark'" :size="19" />
+      <Moon v-else :size="19" />
+    </button>
     <button class="mode" :disabled="busy" @click="emit('open-settings')">
       <i :class="{ online }"></i>{{ online ? '在线模式' : '本地模式' }}
     </button>
@@ -33,8 +42,10 @@ const emit = defineEmits(['open-menu', 'open-settings'])
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--fb-surface);
-  box-shadow: var(--fb-shadow-header);
+  background: var(--fb-glass);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: none;
+  border-bottom: 1px solid var(--fb-hairline);
   font-size: 15px;
 }
 .crumb,
@@ -59,8 +70,10 @@ strong {
 .mobile {
   display: none;
 }
-.mode {
+.theme {
   margin-left: auto;
+}
+.mode {
   display: inline-flex;
   align-items: center;
   gap: 7px;

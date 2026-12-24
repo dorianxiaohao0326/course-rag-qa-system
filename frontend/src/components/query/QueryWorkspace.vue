@@ -2,6 +2,7 @@
 import { ArrowUpRight, BookOpen, Search, Upload } from '@lucide/vue'
 import AnswerPanel from './AnswerPanel.vue'
 import QuestionComposer from './QuestionComposer.vue'
+import ScopePicker from './ScopePicker.vue'
 import BooksIllustration from '../illustrations/BooksIllustration.vue'
 
 /**
@@ -17,6 +18,9 @@ defineProps({
   asked: { type: String, default: '' },
   result: { type: Object, default: null },
   openedRank: { type: Number, default: null },
+  docs: { type: Array, default: () => [] },
+  selectedIds: { type: Array, default: () => [] },
+  minScore: { type: Number, default: 0 },
   suggestions: { type: Array, default: () => [] },
 })
 const emit = defineEmits([
@@ -28,11 +32,21 @@ const emit = defineEmits([
   'load-samples',
   'toggle-source',
   'open-source',
+  'toggle-doc',
+  'clear-scope',
+  'update:minScore',
 ])
 </script>
 
 <template>
   <div class="workspace">
+    <ScopePicker
+      :docs="docs"
+      :selected="selectedIds"
+      :busy="busy"
+      @toggle="emit('toggle-doc', $event)"
+      @clear="emit('clear-scope')"
+    />
     <div v-if="!result" class="card intro">
       <BooksIllustration v-if="mode === 'chat'" />
       <span v-else class="intro-icon"><Search :size="34" /></span>
@@ -78,10 +92,12 @@ const emit = defineEmits([
     <QuestionComposer
       :question="question"
       :top-k="topK"
+      :min-score="minScore"
       :busy="busy"
       :mode="mode"
       @update:question="emit('update:question', $event)"
       @update:top-k="emit('update:topK', $event)"
+      @update:min-score="emit('update:minScore', $event)"
       @submit="emit('submit')"
       @pick="emit('pick')"
     />
@@ -96,7 +112,8 @@ const emit = defineEmits([
 }
 .intro {
   margin: auto 0;
-  padding: 40px 28px;
+  padding: 52px 36px;
+  animation: rise-in 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both;
   text-align: center;
 }
 .intro-icon {
@@ -110,8 +127,12 @@ const emit = defineEmits([
   place-items: center;
 }
 .intro h1 {
-  margin-top: 18px;
-  font-size: 28px;
+  margin-top: 22px;
+  font-size: 36px;
+  background: var(--fb-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .intro p {
   margin-top: 8px;

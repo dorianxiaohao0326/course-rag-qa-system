@@ -1,6 +1,7 @@
 <script setup>
 import { ChevronRight } from '@lucide/vue'
 import { formatPosition } from '../../utils/format.js'
+import { splitHighlight } from '../../utils/highlight.js'
 
 defineProps({
   hit: { type: Object, required: true },
@@ -18,10 +19,13 @@ const emit = defineEmits(['toggle'])
         <strong>{{ hit.filename }}</strong>
         <small>{{ formatPosition(hit.location) }} · 片段 {{ hit.ordinal }}</small>
       </span>
-      <span v-if="showScore" class="score">相似度 {{ hit.score.toFixed(3) }}</span>
-      <ChevronRight v-else :size="17" class="chevron" :class="{ open: expanded }" />
+      <span class="score-wrap">
+        <span class="score">相似度 {{ hit.score.toFixed(3) }}</span>
+        <span class="score-bar"><i :style="{ width: Math.round(hit.score * 100) + '%' }"></i></span>
+      </span>
+      <ChevronRight :size="17" class="chevron" :class="{ open: expanded }" />
     </button>
-    <div v-if="expanded" class="source">{{ hit.text }}</div>
+    <div v-if="expanded" class="source"><template v-for="(seg, i) in splitHighlight(hit.text, hit.matched_terms)" :key="i"><mark v-if="seg.hit">{{ seg.text }}</mark><span v-else>{{ seg.text }}</span></template></div>
   </div>
 </template>
 
@@ -64,8 +68,26 @@ const emit = defineEmits(['toggle'])
 .evidence-meta small {
   margin-top: 1px;
 }
-.score {
+.score-wrap {
   margin-left: auto;
+  display: grid;
+  gap: 5px;
+  justify-items: end;
+}
+.score-bar {
+  width: 76px;
+  height: 5px;
+  border-radius: var(--fb-radius-pill);
+  background: var(--fb-chip);
+  overflow: hidden;
+}
+.score-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fb-blue);
+}
+.score {
   padding: 3px 10px;
   border-radius: var(--fb-radius-pill);
   background: var(--fb-blue-soft);
@@ -96,5 +118,14 @@ const emit = defineEmits(['toggle'])
   .source {
     margin-left: 12px;
   }
+}
+</style>
+
+<style scoped>
+.source mark {
+  background: var(--fb-mark);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
 }
 </style>

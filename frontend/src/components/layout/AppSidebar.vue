@@ -62,7 +62,9 @@ const emit = defineEmits(['navigate'])
   flex-direction: column;
   z-index: 3;
   overflow-y: auto;
-  background: var(--fb-bg);
+  background: color-mix(in srgb, var(--fb-bg) 55%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-right: 1px solid var(--fb-hairline);
 }
 .logo {
   display: flex;
@@ -74,16 +76,21 @@ const emit = defineEmits(['navigate'])
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--fb-blue);
+  background: var(--fb-gradient);
   color: #fff;
   display: grid;
   place-items: center;
+  box-shadow: 0 8px 20px rgba(24, 119, 242, 0.32);
 }
 .logo-text {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--fb-blue);
-  letter-spacing: 1px;
+  font-family: var(--fb-font-display);
+  font-size: 27px;
+  font-weight: 600;
+  background: var(--fb-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.14em;
 }
 .logo small {
   font-size: 13px;
@@ -111,10 +118,23 @@ nav {
 .nav-item:hover:not(:disabled) {
   background: var(--fb-chip);
 }
+.nav-item {
+  position: relative;
+}
 .nav-item.active {
   background: var(--fb-surface);
   box-shadow: var(--fb-shadow-card);
   font-weight: 600;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 20%;
+  height: 60%;
+  width: 3px;
+  border-radius: var(--fb-radius-pill);
+  background: var(--fb-gradient);
 }
 .nav-icon {
   width: 36px;
@@ -126,7 +146,7 @@ nav {
   place-items: center;
 }
 .nav-item.active .nav-icon {
-  background: var(--fb-blue);
+  background: var(--fb-gradient);
   color: #fff;
 }
 .nav-badge {

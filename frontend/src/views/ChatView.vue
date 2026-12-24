@@ -1,46 +1,44 @@
 <script setup>
-import QueryWorkspace from '../components/query/QueryWorkspace.vue'
+import AgentWorkspace from '../components/agent/AgentWorkspace.vue'
 import { SUGGESTED_QUESTIONS } from '../config/navigation.js'
 
 defineProps({
+  messages: { type: Array, default: () => [] },
+  streaming: Boolean,
   busy: Boolean,
-  docCount: { type: Number, default: 0 },
+  docs: { type: Array, default: () => [] },
+  selectedIds: { type: Array, default: () => [] },
   question: { type: String, default: '' },
-  topK: { type: Number, default: 3 },
-  asked: { type: String, default: '' },
-  result: { type: Object, default: null },
-  openedRank: { type: Number, default: null },
+  topK: { type: Number, default: 5 },
+  history: { type: Array, default: () => [] },
 })
 const emit = defineEmits([
-  'update:question',
-  'update:topK',
-  'submit',
-  'ask-suggestion',
-  'pick',
-  'load-samples',
-  'toggle-source',
-  'open-source',
+  'update:question', 'update:topK', 'submit', 'stop', 'ask', 'pick',
+  'load-samples', 'toggle-doc', 'clear-scope', 'clear-history', 'clear-chat',
 ])
 </script>
 
 <template>
-  <QueryWorkspace
-    mode="chat"
+  <AgentWorkspace
+    :messages="messages"
+    :streaming="streaming"
     :busy="busy"
-    :doc-count="docCount"
+    :docs="docs"
+    :selected-ids="selectedIds"
     :question="question"
     :top-k="topK"
-    :asked="asked"
-    :result="result"
-    :opened-rank="openedRank"
+    :history="history"
     :suggestions="SUGGESTED_QUESTIONS"
     @update:question="emit('update:question', $event)"
     @update:top-k="emit('update:topK', $event)"
     @submit="emit('submit')"
-    @ask-suggestion="emit('ask-suggestion', $event)"
+    @stop="emit('stop')"
+    @ask="emit('ask', $event)"
     @pick="emit('pick')"
     @load-samples="emit('load-samples')"
-    @toggle-source="emit('toggle-source', $event)"
-    @open-source="emit('open-source', $event)"
+    @toggle-doc="emit('toggle-doc', $event)"
+    @clear-scope="emit('clear-scope')"
+    @clear-history="emit('clear-history')"
+    @clear-chat="emit('clear-chat')"
   />
 </template>
