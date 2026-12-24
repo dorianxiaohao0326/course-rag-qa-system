@@ -364,3 +364,44 @@ button.chip:hover:not(:disabled) {
 h1 {
   text-shadow: 0 0 0.5px rgba(11, 11, 11, 0.35);
 }
+
+/* 黑白编辑风：百科式克制，细线代替硬阴影 */
+.logo-mark { background: var(--ink) !important; color: #fff !important; box-shadow: none; }
+.intro h1 { background: none !important; }
+.intro::after { background: var(--ink); color: #fff; box-shadow: none; }
+.stats .stat:first-child .stat-body strong { color: #fff; }
+.source mark { background: #e8e8e8; color: var(--ink); }
+.rank { background: var(--ink); color: #fff; }
+.suggestions button:hover:not(:disabled), .followups button:hover:not(:disabled),
+.history-item:hover:not(:disabled), .action:hover {
+  background: var(--ink) !important;
+  color: #fff !important;
+  box-shadow: none;
+}
+.nav-item.active {
+  background: var(--ink) !important;
+  color: #fff;
+  box-shadow: none;
+}
+.nav-item.active .nav-icon {
+  background: #fff !important;
+  color: var(--ink) !important;
+}
+.card, .intro, .composer, .status-card, .shelf-wrap {
+  box-shadow: none !important;
+  border: 1px solid #d9d9d9 !important;
+  border-radius: 8px;
+}
+.composer:focus-within { box-shadow: 0 0 0 2px var(--ink) !important; transform: none; }
+h1, .intro h1 { font-weight: 900; letter-spacing: 0.01em; }
+.btn-primary { box-shadow: none !important; }
+.course { box-shadow: none !important; }
+.course-icon { background: #fff !important; color: var(--ink) !important; }
+.mini-grid .l1 { background: #6a6a6a; }
+.mini-grid .l2 { background: #a8a8a8; }
+.mini-grid .l3 { background: #e8e8e8; }
+.trace-band {
+  background: linear-gradient(90deg, #111, #666, #111) !important;
+  box-shadow: none !important;
+}
+.status-card.online { background: var(--ink); color: #fff; }

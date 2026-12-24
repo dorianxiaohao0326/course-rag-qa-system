@@ -50,8 +50,8 @@ void main() {
   float laid = sin(uv.y * uRes.y * 0.5 + noise(p * 8.0) * 1.6) * 0.5 + 0.5;
   float chain = sin(uv.x * uRes.x * 0.045 + noise(p * 5.0)) * 0.5 + 0.5;
 
-  vec3 paper = vec3(0.957, 0.949, 0.910);
-  vec3 shade = vec3(0.918, 0.902, 0.835);
+  vec3 paper = vec3(0.985, 0.985, 0.985);
+  vec3 shade = vec3(0.945, 0.945, 0.945);
   vec3 col = mix(shade, paper, formation);
   col += (fibre - 0.5) * 0.045;
   col += (fibre2 - 0.5) * 0.03;
@@ -61,9 +61,9 @@ void main() {
   // 纸边泛黄（沿四边、边界不规则）+ 狐斑
   float dEdge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
   float edge = smoothstep(0.16, 0.0, dEdge + (formation - 0.5) * 0.05);
-  col = mix(col, vec3(0.895, 0.835, 0.695), edge * 0.42);
+  col = mix(col, vec3(0.90, 0.90, 0.90), edge * 0.42);
   float fox = smoothstep(0.94, 0.995, noise(p * 34.0));
-  col = mix(col, vec3(0.72, 0.55, 0.36), fox * 0.16);
+  col = mix(col, vec3(0.62, 0.62, 0.62), fox * 0.14);
   // 一条对角折痕：高光线与暗线成对
   float creaseDist = abs((uv.x + uv.y * 0.62) - 1.28);
   col += exp(-creaseDist * creaseDist * 9000.0) * 0.05;
@@ -74,7 +74,7 @@ void main() {
                      uMouse * vec2(uRes.x / uRes.y, 1.0));
   float light = exp(-d * d * 3.2);
   // 背光透纸：暖黄、薄处更亮；纤维浮雕在光下显形
-  col += light * vec3(1.0, 0.90, 0.68) * (0.045 + (0.55 - formation) * 0.07);
+  col += light * vec3(1.0, 1.0, 1.0) * (0.045 + (0.55 - formation) * 0.07);
   float relief = dFdx(formation + fibre * 0.7) + dFdy(formation + fibre * 0.7);
   col += light * relief * 1.6;
   col += light * (fibre - 0.5) * 0.07;

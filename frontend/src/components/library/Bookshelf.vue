@@ -14,14 +14,14 @@ defineProps({
 const emit = defineEmits(['preview', 'remove'])
 
 const PALETTE = [
-  { bg: '#23231c', fg: '#f4f3eb' },
-  { bg: '#a8583c', fg: '#f7efe2' },
-  { bg: '#33526b', fg: '#eef2f0' },
-  { bg: '#f0e8d2', fg: '#0b0b0b' },
-  { bg: '#4a6741', fg: '#f2f4e9' },
-  { bg: '#c8a24a', fg: '#1c1a12' },
-  { bg: '#e4e3d8', fg: '#0b0b0b' },
-  { bg: '#6b3f4e', fg: '#f6ecec' },
+  { bg: '#111111', fg: '#ffffff' },
+  { bg: '#ffffff', fg: '#111111' },
+  { bg: '#3a3a3a', fg: '#ffffff' },
+  { bg: '#e8e8e8', fg: '#111111' },
+  { bg: '#6a6a6a', fg: '#ffffff' },
+  { bg: '#f5f5f5', fg: '#111111' },
+  { bg: '#222222', fg: '#ffffff' },
+  { bg: '#c9c9c9', fg: '#111111' },
 ]
 
 function hash(text) {

@@ -1,5 +1,7 @@
 import { createApp } from 'vue'
 import '@fontsource-variable/inter'
+import '@fontsource/noto-serif-sc/600.css'
+import '@fontsource/noto-serif-sc/900.css'
 import '@fontsource/noto-sans-sc/400.css'
 import '@fontsource/noto-sans-sc/700.css'
 import '@fontsource/noto-sans-sc/900.css'

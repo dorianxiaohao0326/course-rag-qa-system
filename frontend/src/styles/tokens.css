@@ -5,23 +5,23 @@
  * 变量名沿用 --fb-* 以兼容组件，语义已切换为新体系。
  */
 :root {
-  --paper: #f4f3eb;
+  --paper: #fafafa;
   --ink: #0b0b0b;
-  --lime: #d7ff3e;
-  --contrib-0: #e4e3d8;
-  --contrib-1: #b9f2c4;
-  --contrib-2: #7de79b;
-  --contrib-3: #2bd84f;
+  --lime: #111111;
+  --contrib-0: #e9e9e9;
+  --contrib-1: #c9c9c9;
+  --contrib-2: #8a8a8a;
+  --contrib-3: #111111;
 
   --fb-blue: #0b0b0b;
   --fb-blue-hover: #26261f;
   --fb-blue-active: #0b0b0b;
-  --fb-blue-soft: #eef9c8;
+  --fb-blue-soft: #f0f0f0;
   --fb-blue-soft-hover: #e2f5a3;
-  --fb-on-accent: #d7ff3e;
+  --fb-on-accent: #ffffff;
 
-  --fb-bg: #f4f3eb;
-  --fb-surface: #fffef8;
+  --fb-bg: #fafafa;
+  --fb-surface: #ffffff;
   --fb-surface-hover: #efeee3;
   --fb-chip: #e9e8dc;
   --fb-chip-hover: #dedcc9;
@@ -34,13 +34,13 @@
   --fb-divider: #d8d7c9;
   --fb-border: #0b0b0b;
 
-  --fb-success: #1d9e42;
+  --fb-success: #111111;
   --fb-danger: #d92d20;
   --fb-danger-soft: #ffe9e5;
   --fb-danger-text: #b42318;
   --fb-warning-soft: #fff3c4;
   --fb-warning-text: #7a4d00;
-  --fb-mark: #d7ff3e;
+  --fb-mark: #e8e8e8;
 
   --fb-radius-card: 18px;
   --fb-radius-control: 10px;
@@ -51,11 +51,11 @@
 
   --fb-font: "Inter Variable", Inter, "Noto Sans SC", "PingFang SC",
     "Microsoft YaHei", sans-serif;
-  --fb-font-display: "Archivo Variable", Archivo, "Noto Sans SC", "PingFang SC",
+  --fb-font-display: "Noto Serif SC", "Songti SC", "SimSun", serif; --fb-font-display-x: "Archivo Variable", Archivo, "Noto Sans SC", "PingFang SC",
     "Microsoft YaHei", sans-serif;
   --fb-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --fb-gradient: #0b0b0b;
-  --fb-gradient-soft: #eef9c8;
+  --fb-gradient-soft: #f0f0f0;
   --fb-glass: #f4f3eb;
   --fb-hairline: #0b0b0b;
   --ease-out: cubic-bezier(0.22, 0.9, 0.3, 1);
