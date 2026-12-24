@@ -2,10 +2,10 @@ import { LibraryBig, MessagesSquare, Search, SlidersHorizontal } from '@lucide/v
 
 /** 主导航：id 同时是视图标识，App 按 id 切换 views。 */
 export const PAGES = [
-  { id: 'chat', label: '课程问答', icon: MessagesSquare },
-  { id: 'library', label: '知识库', icon: LibraryBig },
-  { id: 'search', label: '检索调试', icon: Search },
-  { id: 'settings', label: '模型设置', icon: SlidersHorizontal },
+  { id: 'chat', label: '条目', icon: MessagesSquare },
+  { id: 'library', label: '藏书', icon: LibraryBig },
+  { id: 'search', label: '索引', icon: Search },
+  { id: 'settings', label: '编纂设置', icon: SlidersHorizontal },
 ]
 
 export const SUGGESTED_QUESTIONS = [

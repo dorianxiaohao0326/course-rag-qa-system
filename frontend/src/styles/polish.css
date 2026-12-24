@@ -405,3 +405,13 @@ h1, .intro h1 { font-weight: 900; letter-spacing: 0.01em; }
   box-shadow: none !important;
 }
 .status-card.online { background: var(--ink); color: #fff; }
+
+.intro::after { content: none; }
+.assistant .body {
+  font-family: var(--fb-font-display);
+  font-size: 16.5px;
+  line-height: 1.85;
+  text-align: justify;
+}
+h1 { border-bottom: 3px double var(--ink); padding-bottom: 14px; }
+.intro h1 { border-bottom: 0; }

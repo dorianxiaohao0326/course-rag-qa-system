@@ -14,32 +14,32 @@
   --contrib-3: #111111;
 
   --fb-blue: #0b0b0b;
-  --fb-blue-hover: #26261f;
+  --fb-blue-hover: #252525;
   --fb-blue-active: #0b0b0b;
   --fb-blue-soft: #f0f0f0;
-  --fb-blue-soft-hover: #e2f5a3;
+  --fb-blue-soft-hover: #e6e6e6;
   --fb-on-accent: #ffffff;
 
   --fb-bg: #fafafa;
   --fb-surface: #ffffff;
-  --fb-surface-hover: #efeee3;
-  --fb-chip: #e9e8dc;
-  --fb-chip-hover: #dedcc9;
-  --fb-input-bg: #efeee3;
-  --fb-form-bg: #efeee3;
+  --fb-surface-hover: #ededed;
+  --fb-chip: #e7e7e7;
+  --fb-chip-hover: #dadada;
+  --fb-input-bg: #ededed;
+  --fb-form-bg: #ededed;
 
   --fb-text: #0b0b0b;
-  --fb-text-secondary: #5c5c55;
-  --fb-text-placeholder: #8a8a80;
-  --fb-divider: #d8d7c9;
+  --fb-text-secondary: #5b5b5b;
+  --fb-text-placeholder: #898989;
+  --fb-divider: #d6d6d6;
   --fb-border: #0b0b0b;
 
   --fb-success: #111111;
-  --fb-danger: #d92d20;
-  --fb-danger-soft: #ffe9e5;
-  --fb-danger-text: #b42318;
-  --fb-warning-soft: #fff3c4;
-  --fb-warning-text: #7a4d00;
+  --fb-danger: #5f5f5f;
+  --fb-danger-soft: #efefef;
+  --fb-danger-text: #4d4d4d;
+  --fb-warning-soft: #f1f1f1;
+  --fb-warning-text: #525252;
   --fb-mark: #e8e8e8;
 
   --fb-radius-card: 18px;
@@ -56,7 +56,7 @@
   --fb-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --fb-gradient: #0b0b0b;
   --fb-gradient-soft: #f0f0f0;
-  --fb-glass: #f4f3eb;
+  --fb-glass: #f2f2f2;
   --fb-hairline: #0b0b0b;
   --ease-out: cubic-bezier(0.22, 0.9, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.4, 1);
