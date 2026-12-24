@@ -1,5 +1,5 @@
 <script setup>
-import DocumentCard from '../components/library/DocumentCard.vue'
+import Bookshelf from '../components/library/Bookshelf.vue'
 import DocumentPreview from '../components/library/DocumentPreview.vue'
 import StatsCards from '../components/library/StatsCards.vue'
 import UploadDropzone from '../components/library/UploadDropzone.vue'
@@ -44,11 +44,8 @@ const emit = defineEmits([
         载入示例课件
       </button>
     </div>
-    <p v-if="!docs.length" class="empty">还没有资料，可以先用示例课件体验问答。</p>
-    <DocumentCard
-      v-for="doc in docs"
-      :key="doc.id"
-      :doc="doc"
+    <Bookshelf
+      :docs="docs"
       :busy="busy"
       @remove="emit('remove', $event)"
       @preview="emit('preview', $event)"

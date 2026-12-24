@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import AppHeader from './components/layout/AppHeader.vue'
 import AppSidebar from './components/layout/AppSidebar.vue'
+const PaperCanvas = defineAsyncComponent(() => import('./components/layout/PaperCanvas.vue'))
 import FilePicker from './components/common/FilePicker.vue'
 import NoticeBar from './components/common/NoticeBar.vue'
 import ChatView from './views/ChatView.vue'
@@ -93,6 +94,7 @@ onMounted(() =>
 </script>
 
 <template>
+  <PaperCanvas />
   <FilePicker ref="picker" @select="upload" />
   <div v-if="menuOpen" class="shade" @click="menuOpen = false"></div>
 
