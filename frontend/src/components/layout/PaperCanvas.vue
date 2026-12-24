@@ -43,33 +43,41 @@ void main() {
 
   // 纸浆云团 + 长纤维（横向拉伸噪声）+ 细齿
   float formation = fbm(p * 3.2);
-  float fibre = fbm(vec2(p.x * 90.0, p.y * 420.0));
-  float fibre2 = fbm(vec2(p.x * 380.0, p.y * 70.0));
-  float tooth = noise(p * 900.0);
-  // 帘纹 laid lines
-  float laid = sin(uv.y * uRes.y * 0.55) * 0.5 + 0.5;
+  float fibre = fbm(vec2(p.x * 60.0, p.y * 260.0));
+  float fibre2 = fbm(vec2(p.x * 240.0, p.y * 50.0));
+  float tooth = noise(p * 520.0);
+  // 帘纹 laid lines（带抖动）+ 竖向链纹 chain lines
+  float laid = sin(uv.y * uRes.y * 0.5 + noise(p * 8.0) * 1.6) * 0.5 + 0.5;
+  float chain = sin(uv.x * uRes.x * 0.045 + noise(p * 5.0)) * 0.5 + 0.5;
 
   vec3 paper = vec3(0.957, 0.949, 0.910);
   vec3 shade = vec3(0.918, 0.902, 0.835);
   vec3 col = mix(shade, paper, formation);
   col += (fibre - 0.5) * 0.045;
   col += (fibre2 - 0.5) * 0.03;
-  col += (tooth - 0.5) * 0.028;
-  col -= laid * 0.012;
+  col += (tooth - 0.5) * 0.016;
+  col -= laid * 0.007 + chain * 0.005;
 
-  // 边缘泛黄与暗角
-  float edge = smoothstep(0.55, 1.25, length(uv - 0.5) * 1.6);
-  col = mix(col, vec3(0.905, 0.855, 0.730), edge * 0.35);
+  // 纸边泛黄（沿四边、边界不规则）+ 狐斑
+  float dEdge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+  float edge = smoothstep(0.16, 0.0, dEdge + (formation - 0.5) * 0.05);
+  col = mix(col, vec3(0.895, 0.835, 0.695), edge * 0.42);
+  float fox = smoothstep(0.94, 0.995, noise(p * 34.0));
+  col = mix(col, vec3(0.72, 0.55, 0.36), fox * 0.16);
+  // 一条对角折痕：高光线与暗线成对
+  float creaseDist = abs((uv.x + uv.y * 0.62) - 1.28);
+  col += exp(-creaseDist * creaseDist * 9000.0) * 0.05;
+  col -= exp(-pow(creaseDist - 0.006, 2.0) * 9000.0) * 0.045;
 
   // 鼠标光：像台灯扫过纸面，纤维在光下浮现
   float d = distance(uv * vec2(uRes.x / uRes.y, 1.0),
                      uMouse * vec2(uRes.x / uRes.y, 1.0));
   float light = exp(-d * d * 3.2);
-  col += light * 0.055;
-  col += light * (fibre - 0.5) * 0.09;
-
-  // 极慢的呼吸光，避免静止像贴图
-  col += sin(uTime * 0.12 + formation * 4.0) * 0.006;
+  // 背光透纸：暖黄、薄处更亮；纤维浮雕在光下显形
+  col += light * vec3(1.0, 0.90, 0.68) * (0.045 + (0.55 - formation) * 0.07);
+  float relief = dFdx(formation + fibre * 0.7) + dFdy(formation + fibre * 0.7);
+  col += light * relief * 1.6;
+  col += light * (fibre - 0.5) * 0.07;
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -82,7 +90,7 @@ onMounted(() => {
   } catch {
     return
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 0.9))
   renderer.setSize(window.innerWidth, window.innerHeight)
   host.value.appendChild(renderer.domElement)
 

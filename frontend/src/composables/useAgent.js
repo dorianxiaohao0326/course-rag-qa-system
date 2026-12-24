@@ -121,6 +121,13 @@ export function useAgent(task) {
       reply.modeUsed = data.mode_used
       reply.reason = data.reason
       reply.citations = data.citations
+      try {
+        const traces = JSON.parse(localStorage.getItem('courseqa-traces') || '{}')
+        for (const hit of reply.hits) {
+          if (hit.document_id) traces[hit.document_id] = (traces[hit.document_id] || 0) + 1
+        }
+        localStorage.setItem('courseqa-traces', JSON.stringify(traces))
+      } catch { /* 本地存储不可用时忽略 */ }
       reply.followups = data.followups ?? []
       reply.elapsedMs = data.elapsed_ms
       reply.verification = data.verification ?? null

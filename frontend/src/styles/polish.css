@@ -348,3 +348,19 @@ button.chip:hover:not(:disabled) {
   backdrop-filter: none !important;
   background: rgba(11, 11, 11, 0.55) !important;
 }
+
+/* 纸透过 UI：栏与卡片半透明，同一张纸贯穿全站 */
+.sidebar, .header {
+  background: rgba(244, 243, 235, 0.45) !important;
+}
+.card {
+  background: rgba(255, 254, 248, 0.88);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 rgba(11, 11, 11, 0.85);
+}
+.intro, .composer, .status-card {
+  box-shadow: 5px 5px 0 var(--ink);
+}
+h1 {
+  text-shadow: 0 0 0.5px rgba(11, 11, 11, 0.35);
+}

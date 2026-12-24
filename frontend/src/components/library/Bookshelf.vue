@@ -1,4 +1,5 @@
 <script setup>
+import { onMounted, ref } from 'vue'
 import { Eye, Trash2 } from '@lucide/vue'
 import { formatCount, formatDate } from '../../utils/format.js'
 
@@ -13,14 +14,14 @@ defineProps({
 const emit = defineEmits(['preview', 'remove'])
 
 const PALETTE = [
-  { bg: '#0b0b0b', fg: '#d7ff3e' },
-  { bg: '#d7ff3e', fg: '#0b0b0b' },
-  { bg: '#2bd84f', fg: '#0b0b0b' },
-  { bg: '#f0e8d2', fg: '#0b0b0b' },
-  { bg: '#7de79b', fg: '#0b0b0b' },
-  { bg: '#b9f2c4', fg: '#0b0b0b' },
   { bg: '#23231c', fg: '#f4f3eb' },
+  { bg: '#a8583c', fg: '#f7efe2' },
+  { bg: '#33526b', fg: '#eef2f0' },
+  { bg: '#f0e8d2', fg: '#0b0b0b' },
+  { bg: '#4a6741', fg: '#f2f4e9' },
+  { bg: '#c8a24a', fg: '#1c1a12' },
   { bg: '#e4e3d8', fg: '#0b0b0b' },
+  { bg: '#6b3f4e', fg: '#f6ecec' },
 ]
 
 function hash(text) {
@@ -29,8 +30,21 @@ function hash(text) {
   return h
 }
 
+const traces = ref({})
+onMounted(() => {
+  try {
+    traces.value = JSON.parse(localStorage.getItem('courseqa-traces') || '{}')
+  } catch { traces.value = {} }
+})
+
+function traceBand(doc) {
+  const count = traces.value[doc.id] || 0
+  if (!count) return null
+  return Math.min(16, 4 + Math.log2(count + 1) * 4)
+}
+
 function spine(doc) {
-  const h = hash(doc.filename)
+  const h = hash(String(doc.id))
   const color = PALETTE[h % PALETTE.length]
   const width = Math.min(92, Math.max(52, 44 + Math.log10((doc.char_count || 100) + 10) * 14))
   const height = 196 + (h % 5) * 12
@@ -69,6 +83,12 @@ function ext(filename) {
         >
           <span class="spine-ext">{{ ext(doc.filename) }}</span>
           <span class="spine-title">{{ title(doc.filename) }}</span>
+          <span
+            v-if="traceBand(doc)"
+            class="trace-band"
+            :style="{ height: traceBand(doc) + 'px' }"
+            :title="'被引用 ' + traces[doc.id] + ' 次'"
+          ></span>
           <span class="spine-meta">{{ doc.chunk_count }} 片段</span>
         </button>
         <div class="book-actions">
@@ -97,10 +117,10 @@ function ext(filename) {
 .shelf {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 4px;
   min-height: 268px;
   overflow-x: auto;
-  padding: 8px 4px 0;
+  padding: 34px 4px 0;
   scrollbar-width: thin;
 }
 .book {
@@ -150,6 +170,7 @@ function ext(filename) {
   white-space: nowrap;
 }
 .spine-meta {
+  white-space: nowrap;
   font-family: var(--fb-font-mono);
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -157,8 +178,8 @@ function ext(filename) {
 }
 .book-actions {
   position: absolute;
-  top: -14px;
-  right: -10px;
+  top: 6px;
+  right: 6px;
   display: flex;
   gap: 5px;
   opacity: 0;
@@ -190,7 +211,7 @@ function ext(filename) {
 .book-caption {
   position: absolute;
   left: 50%;
-  bottom: -30px;
+  bottom: 8px;
   transform: translateX(-50%);
   white-space: nowrap;
   font-family: var(--fb-font-mono);
@@ -219,5 +240,34 @@ function ext(filename) {
   .book {
     transition: none;
   }
+}
+</style>
+
+<style scoped>
+@media (hover: none) {
+  .book-actions {
+    opacity: 1;
+    transform: none;
+  }
+  .book-actions button {
+    width: 36px;
+    height: 36px;
+  }
+}
+.book {
+  box-shadow:
+    inset 5px 0 0 rgba(11, 11, 11, 0.16),
+    inset -3px 0 0 rgba(255, 255, 255, 0.25),
+    inset 0 26px 0 -24px rgba(11, 11, 11, 0.35),
+    inset 0 -26px 0 -24px rgba(11, 11, 11, 0.35);
+}
+</style>
+
+<style scoped>
+.trace-band {
+  width: 70%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #c8a24a, #f2d98c, #c8a24a);
+  box-shadow: 0 0 6px rgba(242, 217, 140, 0.8);
 }
 </style>
