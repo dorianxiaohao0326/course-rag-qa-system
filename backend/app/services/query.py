@@ -1,6 +1,7 @@
 import re
 from threading import Lock
 
+from ..adapters import openai
 from ..adapters.retrieval import LocalExtractor, TfidfRetriever, normalize
 from ..domain import Problem, invalid
 
@@ -61,6 +62,12 @@ class QueryService:
                 result.update(status="partial" if missing else "answered", answer=answer,
                               mode_used="local", reason=reason,
                               citations=[dict(number=h["rank"], chunk_id=h["chunk_id"]) for h in hits])
+                if not missing and settings.get("mode") == "online":
+                    try:
+                        answer, citations = openai.generate(question, hits, settings)
+                        result.update(mode_used="online", answer=answer, citations=citations)
+                    except Problem as exc:
+                        result["reason"] = exc.error["code"]
         if self.repo.snapshot(revision)[0] != revision:
             raise Problem(409, "CORPUS_CHANGED", "资料已更新，请重新查询")
         return result

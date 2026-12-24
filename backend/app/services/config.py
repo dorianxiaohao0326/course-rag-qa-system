@@ -2,7 +2,7 @@ from time import monotonic
 from threading import Lock
 
 from ..domain import Problem, invalid
-
+from ..adapters import openai
 
 
 class ConfigService:
@@ -10,12 +10,12 @@ class ConfigService:
 
     def __init__(self, env):
         self.defaults = dict(mode="local", model=env.get("LLM_MODEL") or None,
-                             base_url=env.get("LLM_BASE_URL") or "https://api.openai.com/v1",
+                             base_url=openai.base_url(env.get("LLM_BASE_URL") or "https://api.openai.com/v1"),
                              api_key=env.get("LLM_API_KEY") or None)
         self.sessions = {}
         self.lock = Lock()
 
-    def resolve(self, sid, patch=None):
+    def resolve(self, sid, patch=None, *, preview=False):
         with self.lock:
             now = monotonic()
             self.sessions = {s: v for s, v in self.sessions.items() if v[0] > now}
@@ -33,14 +33,34 @@ class ConfigService:
                     if value is not None and (not isinstance(value, str) or not value.strip()):
                         invalid("请填写有效配置", key)
                     settings[key] = self.defaults[key] if value is None else value.strip()
-                if settings["base_url"] != before:
-                    invalid("仅允许后端配置的服务地址", "base_url")
-                if patch.get("mode") == "online":
-                    raise Problem(409, "CONFIG_INCOMPLETE", "当前版本仅启用本地问答")
-            self.sessions[sid] = (now + 3600, settings)
+                settings["base_url"] = openai.base_url(settings["base_url"])
+                if settings["base_url"] != before and not patch.get("api_key"):
+                    settings["api_key"] = self.defaults["api_key"] if patch.get("base_url", "") is None else None
+                if settings["base_url"] != self.defaults["base_url"] and patch.get("api_key", "") is None:
+                    settings["api_key"] = None
+                if settings["api_key"] and not all(32 < ord(c) < 127 for c in settings["api_key"]):
+                    invalid("请检查密钥格式", "api_key")
+                settings["mode"] = patch.get("mode", "local")
+                if preview or settings["mode"] == "online":
+                    if not patch.get("consent") or not settings["api_key"]:
+                        raise Problem(409, "CONFIG_INCOMPLETE", "请确认服务地址并填写该地址对应的密钥")
+                    if not preview and not settings["model"]:
+                        raise Problem(409, "CONFIG_INCOMPLETE", "请填写模型名称")
+            if not preview:
+                self.sessions[sid] = (now + 3600, settings)
             return settings
 
     def public(self, sid, patch=None):
         s = self.resolve(sid, patch)
         return dict(mode=s["mode"], base_url=s["base_url"], model=s["model"],
-                    has_api_key=bool(s["api_key"]), online_available=False)
+                    has_api_key=bool(s["api_key"]), online_available=bool(s["api_key"] and s["model"]))
+
+    def probe(self, sid, patch, models=False):
+        settings = self.resolve(sid, patch, preview=True)
+        if models:
+            return dict(models=openai.list_models(settings))
+        if not settings["model"]:
+            invalid("请先选择或输入模型", "model")
+        start = monotonic()
+        openai.complete(settings, [{"role": "user", "content": "Reply only OK."}])
+        return dict(ok=True, model=settings["model"], latency_ms=round(1000*(monotonic()-start)))

@@ -30,6 +30,14 @@ def api_routes(documents, queries, config):
     def configuration():
         return config.public(sid(), payload() if request.method == "PATCH" else None)
 
+    @api.post("/config/models")
+    def models():
+        return config.probe(sid(), payload(), models=True)
+
+    @api.post("/config/test")
+    def test_connection():
+        return config.probe(sid(), payload())
+
     @api.post("/ingest")
     def ingest():
         files = list(request.files.items(multi=True))
