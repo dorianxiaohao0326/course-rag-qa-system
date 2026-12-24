@@ -10,6 +10,7 @@ defineProps({
   models: { type: Array, default: () => [] },
   probe: { type: String, default: '' },
   savedKey: Boolean,
+  cfg: { type: Object, default: () => ({}) },
   presets: { type: Array, default: () => [] },
 })
 const emit = defineEmits([
@@ -26,8 +27,24 @@ const emit = defineEmits([
 
 <template>
   <div>
+    <span class="eyebrow">MODEL SETTINGS →</span>
     <h1>模型设置</h1>
     <p class="subtitle">支持 OpenAI 官方接口和兼容 Chat Completions 的中转站。</p>
+    <div class="status-card" :class="{ online: cfg.mode === 'online' }">
+      <strong>{{ cfg.mode === 'online' ? '在线问答已启用' : '当前为本地模式' }}</strong>
+      <span>
+        {{ cfg.has_api_key ? '密钥已保存' : '尚未保存密钥' }}
+        <template v-if="cfg.model"> · {{ cfg.model }}</template>
+        <template v-if="cfg.base_url"> · {{ cfg.base_url }}</template>
+      </span>
+    </div>
+    <ol class="steps">
+      <li>填服务地址</li>
+      <li>填 API Key</li>
+      <li>获取并选择模型</li>
+      <li>勾选启用在线问答</li>
+      <li>点保存配置</li>
+    </ol>
 
     <form class="card settings" @submit.prevent="emit('save', false)">
       <fieldset :disabled="busy">
@@ -253,5 +270,54 @@ fieldset {
   .settings {
     padding: 16px;
   }
+}
+</style>
+
+<style scoped>
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--fb-text-secondary);
+}
+h1 { font-size: clamp(36px, 5vw, 52px); }
+.status-card {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  background: var(--fb-surface);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.status-card.online { background: var(--lime); }
+.status-card strong { font-size: 17px; font-weight: 900; }
+.status-card span {
+  font-family: var(--fb-font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  padding: 6px 13px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--fb-radius-pill);
+  background: var(--fb-surface);
+  font-size: 13px;
+  font-weight: 700;
+}
+.steps li::before {
+  content: counter(step) ' ';
+  font-family: var(--fb-font-mono);
+  color: var(--fb-success);
 }
 </style>

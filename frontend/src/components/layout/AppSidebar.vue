@@ -44,6 +44,9 @@ const emit = defineEmits(['navigate'])
         <span class="course-text">
           软件工程
           <small>{{ docCount }} 份资料 · {{ totalChunks }} 个片段</small>
+          <span class="mini-grid" aria-hidden="true">
+            <i v-for="i in 28" :key="i" :class="'l' + ((i * 7) % 4)"></i>
+          </span>
         </span>
         <ChevronRight :size="16" class="course-arrow" />
       </button>
@@ -210,4 +213,33 @@ nav {
     display: flex;
   }
 }
+</style>
+
+<style scoped>
+.course {
+  background: var(--ink) !important;
+  color: var(--paper);
+  border-color: var(--ink) !important;
+  box-shadow: 4px 4px 0 rgba(11, 11, 11, 0.25);
+}
+.course small { color: #c9c9ba; }
+.course-icon {
+  background: var(--lime) !important;
+  color: var(--ink) !important;
+}
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(14, 8px);
+  gap: 3px;
+  margin-top: 9px;
+}
+.mini-grid i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #33332a;
+}
+.mini-grid .l1 { background: var(--contrib-1); }
+.mini-grid .l2 { background: var(--contrib-2); }
+.mini-grid .l3 { background: var(--contrib-3); }
 </style>

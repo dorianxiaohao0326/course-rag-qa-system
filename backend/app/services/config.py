@@ -1,3 +1,6 @@
+import json
+import os
+from pathlib import Path
 from time import monotonic
 from threading import Lock
 
@@ -8,12 +11,22 @@ from ..adapters import openai
 class ConfigService:
     """Only the public view may leave the server."""
 
-    def __init__(self, env):
+    def __init__(self, env, persist_path=None):
+        self.persist_path = Path(persist_path) if persist_path else None
         self.defaults = dict(mode="local", model=env.get("LLM_MODEL") or None,
                              base_url=openai.base_url(env.get("LLM_BASE_URL") or "https://api.openai.com/v1"),
                              api_key=env.get("LLM_API_KEY") or None)
         self.sessions = {}
         self.lock = Lock()
+        if self.persist_path and self.persist_path.exists():
+            try:
+                saved = json.loads(self.persist_path.read_text())
+                if isinstance(saved, dict) and saved.get("api_key"):
+                    self.defaults.update({k: saved[k] for k in
+                                          ("mode", "model", "base_url", "api_key") if k in saved})
+                    self.defaults["base_url"] = openai.base_url(self.defaults["base_url"])
+            except (ValueError, OSError, Problem):
+                pass
 
     def resolve(self, sid, patch=None, *, preview=False):
         with self.lock:
@@ -48,6 +61,14 @@ class ConfigService:
                         raise Problem(409, "CONFIG_INCOMPLETE", "请填写模型名称")
             if not preview:
                 self.sessions[sid] = (now + 3600, settings)
+                if patch is not None and self.persist_path:
+                    # 单用户部署：配置持久化到服务器本地文件（0600），重启不丢。
+                    self.persist_path.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = self.persist_path.with_suffix(".tmp")
+                    tmp.write_text(json.dumps({k: settings[k] for k in
+                                               ("mode", "model", "base_url", "api_key")}))
+                    os.chmod(tmp, 0o600)
+                    tmp.replace(self.persist_path)
             return settings
 
     def public(self, sid, patch=None):

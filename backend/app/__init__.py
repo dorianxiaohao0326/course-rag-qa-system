@@ -26,7 +26,7 @@ def create_app(db_path=None):
     repo = SQLiteRepository(Path(db_path) if db_path else ROOT / "data/index/course.sqlite3")
     queries = QueryService(repo)
     app.register_blueprint(api_routes(
-        DocumentService(repo), queries, ConfigService(os.environ),
+        DocumentService(repo), queries, ConfigService(os.environ, repo.path.parent / 'config.json'),
         AgentService(repo, queries)))
 
     @app.get("/")

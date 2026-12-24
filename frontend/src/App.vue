@@ -188,6 +188,7 @@ onMounted(() =>
         :models="models"
         :probe="probe"
         :saved-key="savedKey"
+        :cfg="cfg"
         :presets="PROVIDER_PRESETS"
         @update:url="config.editAddress"
         @update:model="config.editModel"
