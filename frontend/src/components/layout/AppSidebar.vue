@@ -62,9 +62,8 @@ const emit = defineEmits(['navigate'])
   flex-direction: column;
   z-index: 3;
   overflow-y: auto;
-  background: color-mix(in srgb, var(--fb-bg) 55%, transparent);
-  backdrop-filter: blur(18px) saturate(1.4);
-  border-right: 1px solid var(--fb-hairline);
+  background: var(--fb-bg);
+  border-right: 1.5px solid var(--fb-border);
 }
 .logo {
   display: flex;
@@ -80,7 +79,7 @@ const emit = defineEmits(['navigate'])
   color: #fff;
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 20px rgba(24, 119, 242, 0.32);
+  
 }
 .logo-text {
   font-family: var(--fb-font-display);
@@ -113,7 +112,7 @@ nav {
   border-radius: var(--fb-radius-card);
   font-size: 15px;
   text-align: left;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .nav-item:hover:not(:disabled) {
   background: var(--fb-chip);
@@ -172,7 +171,7 @@ nav {
   padding: 12px;
   text-align: left;
   font-weight: 600;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .course:hover:not(:disabled) {
   background: var(--fb-surface-hover);

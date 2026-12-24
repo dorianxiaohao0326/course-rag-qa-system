@@ -1,86 +1,104 @@
 /*
- * Facebook 风格设计令牌（含深色模式）。
- * 取色对齐 Facebook 桌面端：品牌蓝、灰色页面底、白色卡片、
- * 浅灰描边与次要文字；深色模式对齐 Facebook 深色主题。
- * 组件只引用变量，不写死颜色。
+ * 设计令牌：参考 git-wrapped.com 的颜色美学与质感。
+ * 暖米白纸面 + 纯黑墨色 + 荧光柠檬绿点火 + GitHub 贡献绿阶梯，
+ * 粗黑描边与硬偏移阴影的贴纸感；深色模式即其黑色色块语言。
+ * 变量名沿用 --fb-* 以兼容组件，语义已切换为新体系。
  */
 :root {
-  --fb-blue: #1877f2;
-  --fb-blue-hover: #166fe5;
-  --fb-blue-active: #1464d2;
-  --fb-blue-soft: #e7f3ff;
-  --fb-blue-soft-hover: #dbeafe;
+  --paper: #f4f3eb;
+  --ink: #0b0b0b;
+  --lime: #d7ff3e;
+  --contrib-0: #e4e3d8;
+  --contrib-1: #b9f2c4;
+  --contrib-2: #7de79b;
+  --contrib-3: #2bd84f;
 
-  --fb-bg: #f0f2f5;
-  --fb-surface: #ffffff;
-  --fb-surface-hover: #f2f2f2;
-  --fb-chip: #e4e6eb;
-  --fb-chip-hover: #d8dadf;
-  --fb-input-bg: #f0f2f5;
-  --fb-form-bg: #f5f6f7;
+  --fb-blue: #0b0b0b;
+  --fb-blue-hover: #26261f;
+  --fb-blue-active: #0b0b0b;
+  --fb-blue-soft: #eef9c8;
+  --fb-blue-soft-hover: #e2f5a3;
+  --fb-on-accent: #d7ff3e;
 
-  --fb-text: #050505;
-  --fb-text-secondary: #65676b;
-  --fb-text-placeholder: #606770;
-  --fb-divider: #ced0d4;
-  --fb-border: #dddfe2;
+  --fb-bg: #f4f3eb;
+  --fb-surface: #fffef8;
+  --fb-surface-hover: #efeee3;
+  --fb-chip: #e9e8dc;
+  --fb-chip-hover: #dedcc9;
+  --fb-input-bg: #efeee3;
+  --fb-form-bg: #efeee3;
 
-  --fb-success: #31a24c;
-  --fb-danger: #e41e3f;
-  --fb-danger-soft: #ffebe9;
-  --fb-danger-text: #a4133c;
-  --fb-warning-soft: #fff4e0;
+  --fb-text: #0b0b0b;
+  --fb-text-secondary: #5c5c55;
+  --fb-text-placeholder: #8a8a80;
+  --fb-divider: #d8d7c9;
+  --fb-border: #0b0b0b;
+
+  --fb-success: #1d9e42;
+  --fb-danger: #d92d20;
+  --fb-danger-soft: #ffe9e5;
+  --fb-danger-text: #b42318;
+  --fb-warning-soft: #fff3c4;
   --fb-warning-text: #7a4d00;
-  --fb-mark: #fff3b0;
+  --fb-mark: #d7ff3e;
 
-  --fb-radius-card: 14px;
-  --fb-radius-control: 6px;
+  --fb-radius-card: 18px;
+  --fb-radius-control: 10px;
   --fb-radius-pill: 999px;
-  --fb-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 10px 30px rgba(16, 24, 40, 0.05);
-  --fb-shadow-pop: 0 24px 60px rgba(16, 24, 40, 0.18), 0 4px 16px rgba(16, 24, 40, 0.1);
-  --fb-shadow-header: 0 1px 4px rgba(0, 0, 0, 0.1);
+  --fb-shadow-card: 4px 4px 0 #0b0b0b;
+  --fb-shadow-pop: 6px 6px 0 #0b0b0b;
+  --fb-shadow-header: none;
 
-  --fb-font: "Segoe UI", "Helvetica Neue", Helvetica, Arial,
+  --fb-font: Inter, "Segoe UI", "Helvetica Neue", Helvetica, Arial,
     "PingFang SC", "Microsoft YaHei", sans-serif;
-  --fb-font-display: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
-  --fb-gradient: linear-gradient(135deg, #1877f2 0%, #5b5bd6 58%, #9333ea 115%);
-  --fb-gradient-soft: linear-gradient(135deg, rgba(24, 119, 242, 0.12), rgba(147, 51, 234, 0.1));
-  --fb-glass: rgba(255, 255, 255, 0.72);
-  --fb-hairline: rgba(16, 24, 40, 0.07);
+  --fb-font-display: Inter, "Segoe UI", "Helvetica Neue", Helvetica, Arial,
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  --fb-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fb-gradient: linear-gradient(135deg, #0b0b0b, #23231c);
+  --fb-gradient-soft: linear-gradient(135deg, rgba(215, 255, 62, 0.28), rgba(125, 231, 155, 0.22));
+  --fb-glass: #f4f3eb;
+  --fb-hairline: #0b0b0b;
+  --ease-out: cubic-bezier(0.22, 0.9, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.4, 1);
+  --dur-fast: 0.15s;
+  --dur-med: 0.28s;
+  --dur-slow: 0.45s;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --fb-blue: #2d88ff;
-  --fb-blue-hover: #4294ff;
-  --fb-blue-active: #5aa1ff;
-  --fb-blue-soft: #263951;
-  --fb-blue-soft-hover: #2e4460;
+  --fb-blue: #d7ff3e;
+  --fb-blue-hover: #e4ff70;
+  --fb-blue-active: #d7ff3e;
+  --fb-blue-soft: #2a330f;
+  --fb-blue-soft-hover: #37420f;
+  --fb-on-accent: #0b0b0b;
 
-  --fb-bg: #18191a;
-  --fb-surface: #242526;
-  --fb-surface-hover: #3a3b3c;
-  --fb-chip: #3a3b3c;
-  --fb-chip-hover: #4e4f50;
-  --fb-input-bg: #3a3b3c;
-  --fb-form-bg: #3a3b3c;
+  --fb-bg: #0b0b0b;
+  --fb-surface: #161613;
+  --fb-surface-hover: #201f1a;
+  --fb-chip: #23231d;
+  --fb-chip-hover: #2e2e26;
+  --fb-input-bg: #1c1c17;
+  --fb-form-bg: #1c1c17;
 
-  --fb-text: #e4e6eb;
-  --fb-text-secondary: #b0b3b8;
-  --fb-text-placeholder: #b0b3b8;
-  --fb-divider: #3e4042;
-  --fb-border: #3e4042;
+  --fb-text: #f4f3eb;
+  --fb-text-secondary: #a9a99c;
+  --fb-text-placeholder: #8a8a80;
+  --fb-divider: #33332a;
+  --fb-border: #f4f3eb;
 
-  --fb-danger-soft: #4a2430;
-  --fb-danger-text: #ff8fa3;
-  --fb-warning-soft: #4a3a1a;
-  --fb-warning-text: #ffd88a;
-  --fb-mark: #6b5d1f;
+  --fb-danger-soft: #4a1f1a;
+  --fb-danger-text: #ff9d8a;
+  --fb-warning-soft: #453a10;
+  --fb-warning-text: #ffe27a;
+  --fb-mark: #5a6b12;
 
-  --fb-glass: rgba(36, 37, 38, 0.72);
-  --fb-hairline: rgba(255, 255, 255, 0.08);
-  --fb-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.28);
-  --fb-shadow-pop: 0 2px 12px rgba(0, 0, 0, 0.55);
-  --fb-shadow-header: 0 1px 4px rgba(0, 0, 0, 0.45);
+  --fb-glass: #0b0b0b;
+  --fb-hairline: #f4f3eb;
+  --fb-shadow-card: 4px 4px 0 rgba(215, 255, 62, 0.55);
+  --fb-shadow-pop: 6px 6px 0 rgba(215, 255, 62, 0.55);
+  --fb-gradient: linear-gradient(135deg, #d7ff3e, #9fe870);
+  --fb-gradient-soft: linear-gradient(135deg, rgba(215, 255, 62, 0.14), rgba(43, 216, 79, 0.12));
   color-scheme: dark;
 }

@@ -55,7 +55,7 @@ const emit = defineEmits(['toggle', 'clear'])
   padding: 6px 13px;
   border-radius: var(--fb-radius-pill);
   background: var(--fb-surface);
-  box-shadow: var(--fb-shadow-card);
+  border: 1.5px solid var(--fb-border);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -70,6 +70,7 @@ const emit = defineEmits(['toggle', 'clear'])
 }
 .chip.active {
   background: var(--fb-blue);
-  color: #fff;
+  color: var(--fb-on-accent);
+  box-shadow: 2px 2px 0 var(--fb-border);
 }
 </style>

@@ -113,7 +113,7 @@ const emit = defineEmits([
 .intro {
   margin: auto 0;
   padding: 52px 36px;
-  animation: rise-in 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation: rise-in var(--dur-med) var(--ease-out) both;
   text-align: center;
 }
 .intro-icon {
@@ -160,7 +160,7 @@ const emit = defineEmits([
   background: var(--fb-chip);
   font-size: 14px;
   font-weight: 600;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .suggestions button:hover:not(:disabled) {
   background: var(--fb-blue-soft);

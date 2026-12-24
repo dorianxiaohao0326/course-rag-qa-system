@@ -31,11 +31,25 @@ defineProps({ steps: { type: Array, default: () => [] } })
   gap: 9px;
 }
 li {
+  position: relative;
   display: flex;
   gap: 10px;
   align-items: flex-start;
+  animation: rise-in var(--dur-med) var(--ease-out) both;
+}
+li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 26px;
+  bottom: -9px;
+  width: 2px;
+  border-radius: var(--fb-radius-pill);
+  background: color-mix(in srgb, var(--fb-blue) 28%, transparent);
 }
 .step-icon {
+  position: relative;
+  z-index: 1;
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -46,6 +60,8 @@ li {
   flex-shrink: 0;
 }
 li.running .step-icon {
+  position: relative;
+  z-index: 1;
   background: var(--fb-blue);
   color: #fff;
 }

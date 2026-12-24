@@ -103,31 +103,171 @@ body {
   }
 }
 
-/* 艺术感：氛围光、编辑式排版与玻璃层次，克制不堆砌。 */
+/* git-wrapped 式质感：米白纸面、纯黑描边、硬阴影、柠檬绿点火、等宽标签。 */
 body {
-  background:
-    radial-gradient(900px 480px at 85% -10%, rgba(24, 119, 242, 0.13), transparent 62%),
-    radial-gradient(760px 440px at -12% 8%, rgba(147, 51, 234, 0.09), transparent 60%),
-    var(--fb-bg);
-  background-attachment: fixed;
+  background: var(--fb-bg);
 }
 
 h1 {
   font-family: var(--fb-font-display);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+h2, h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .card {
-  border: 1px solid var(--fb-hairline);
+  border: 1.5px solid var(--fb-border);
+}
+.card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--fb-border);
+}
+:root[data-theme='dark'] .card:hover {
+  box-shadow: 5px 5px 0 rgba(215, 255, 62, 0.55);
 }
 
 .btn-primary {
-  background: var(--fb-gradient);
-  box-shadow: 0 6px 18px rgba(24, 119, 242, 0.28);
+  background: var(--fb-blue);
+  color: var(--fb-on-accent);
+  border: 1.5px solid var(--fb-border);
+  box-shadow: 3px 3px 0 var(--fb-border);
+  font-weight: 800;
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--fb-gradient);
-  filter: brightness(1.06);
-  box-shadow: 0 8px 24px rgba(24, 119, 242, 0.34);
+  background: var(--fb-blue-hover);
+  box-shadow: 4px 4px 0 var(--fb-border);
+  transform: translate(-1px, -1px);
+}
+.btn-secondary {
+  border: 1.5px solid var(--fb-border);
+  font-weight: 700;
+}
+
+/* 黑底柠檬字的主视觉元素 */
+.send, .user-bubble, .avatar, .logo-icon, .nav-item.active .nav-icon,
+li.running .step-icon, .answer-icon, .intro-icon {
+  color: var(--fb-on-accent) !important;
+}
+.logo-icon {
+  background: var(--lime) !important;
+  color: var(--ink) !important;
+  border: 1.5px solid var(--ink);
+  border-radius: 9px !important;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.logo-text {
+  background: none !important;
+  color: var(--fb-text) !important;
+  -webkit-text-fill-color: currentColor;
+  letter-spacing: -0.03em !important;
+}
+
+/* 等宽大写标签 */
+.eyebrow, .history-label, .tool-chip, .signals i, .score, .mode {
+  font-family: var(--fb-font-mono);
+  letter-spacing: 0.1em;
+}
+.eyebrow, .history-label {
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+/* 海报式标题 + 柠檬荧光笔 */
+.intro h1 {
+  background: linear-gradient(transparent 64%, var(--lime) 64%, var(--lime) 92%, transparent 92%) !important;
+  color: var(--fb-text) !important;
+  -webkit-text-fill-color: currentColor;
+  display: inline-block;
+  padding: 0 6px;
+}
+:root[data-theme='dark'] .intro h1 {
+  background: linear-gradient(transparent 64%, rgba(215, 255, 62, 0.35) 64%, rgba(215, 255, 62, 0.35) 92%, transparent 92%) !important;
+}
+
+/* 贡献格子点阵装饰 */
+.intro {
+  position: relative;
+  overflow: hidden;
+}
+.intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--contrib-2) 2.2px, transparent 2.3px);
+  background-size: 22px 22px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+.intro::after {
+  content: 'RAG →';
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--fb-radius-pill);
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--fb-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  transform: rotate(4deg);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Bento 统计卡：首卡反色 */
+.stats .stat:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+.stats .stat:first-child small { color: #c9c9ba; }
+.stats .stat:first-child .stat-body strong { color: var(--lime); }
+:root[data-theme='dark'] .stats .stat:first-child {
+  background: var(--lime);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .stats .stat:first-child small { color: #3d421f; }
+:root[data-theme='dark'] .stats .stat:first-child .stat-body strong { color: var(--ink); }
+.stat-body strong {
+  font-family: var(--fb-font-display) !important;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+/* 输入组合：白胶囊 + 黑描边 + 硬阴影（git-wrapped 主控件语言） */
+.composer {
+  border: 2px solid var(--fb-border) !important;
+  border-radius: 26px;
+  box-shadow: 4px 4px 0 var(--fb-border);
+}
+.composer:focus-within {
+  box-shadow: 5px 5px 0 var(--fb-border) !important;
+  transform: translate(-1px, -1px);
+}
+.chip {
+  border: 1.5px solid transparent;
+}
+button.chip:hover:not(:disabled) {
+  border-color: var(--fb-border);
+}
+
+/* 引用胶囊与高亮 */
+.ref {
+  border: 1px solid var(--fb-border);
+}
+.source mark {
+  background: var(--lime);
+  color: var(--ink);
+  padding: 0 2px;
+}
+:root[data-theme='dark'] .source mark { color: var(--paper); }
+
+/* 顶栏与侧栏：平涂纸面 + 硬切线 */
+header.topbar, .sidebar {
+  backdrop-filter: none !important;
 }

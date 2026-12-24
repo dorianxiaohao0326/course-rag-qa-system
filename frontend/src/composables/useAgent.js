@@ -32,6 +32,8 @@ export function useAgent(task) {
       role: 'assistant',
       content: '',
       steps: [],
+      tools: [],
+      verification: null,
       hits: [],
       citations: [],
       followups: [],
@@ -97,6 +99,8 @@ export function useAgent(task) {
       const existing = reply.steps.find((step) => step.id === data.id)
       if (existing) Object.assign(existing, data)
       else reply.steps.push(data)
+    } else if (event === 'tool') {
+      reply.tools.push(data)
     } else if (event === 'sources') {
       reply.hits = data.hits
     } else if (event === 'delta') {
@@ -112,6 +116,7 @@ export function useAgent(task) {
       reply.citations = data.citations
       reply.followups = data.followups ?? []
       reply.elapsedMs = data.elapsed_ms
+      reply.verification = data.verification ?? null
     } else if (event === 'error') {
       reply.status = 'error'
       task.error.value = data.message

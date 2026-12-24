@@ -224,7 +224,7 @@ fieldset {
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .toggle input::after {
   content: '';

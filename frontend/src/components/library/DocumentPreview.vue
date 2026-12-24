@@ -72,7 +72,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <style scoped>
 .shade {
-  animation: fade-in 0.2s ease both;
+  animation: fade-in var(--dur-med) ease both;
   backdrop-filter: blur(6px);
   position: fixed;
   inset: 0;
@@ -83,7 +83,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   padding: 18px;
 }
 .dialog {
-  animation: pop-in 0.28s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation: pop-in var(--dur-med) var(--ease-out) both;
   width: min(680px, 100%);
   max-height: min(82dvh, 860px);
   display: flex;

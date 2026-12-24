@@ -42,10 +42,9 @@ const emit = defineEmits(['open-menu', 'open-settings', 'toggle-theme'])
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--fb-glass);
-  backdrop-filter: blur(18px) saturate(1.5);
+  background: var(--fb-bg);
   box-shadow: none;
-  border-bottom: 1px solid var(--fb-hairline);
+  border-bottom: 1.5px solid var(--fb-border);
   font-size: 15px;
 }
 .crumb,
@@ -62,7 +61,7 @@ strong {
   background: var(--fb-chip);
   display: grid;
   place-items: center;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .icon-btn:hover {
   background: var(--fb-chip-hover);
@@ -82,7 +81,7 @@ strong {
   background: var(--fb-chip);
   font-size: 14px;
   font-weight: 600;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .mode:hover:not(:disabled) {
   background: var(--fb-chip-hover);

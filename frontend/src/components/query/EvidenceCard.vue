@@ -18,6 +18,9 @@ const emit = defineEmits(['toggle'])
       <span class="evidence-meta">
         <strong>{{ hit.filename }}</strong>
         <small>{{ formatPosition(hit.location) }} · 片段 {{ hit.ordinal }}</small>
+        <span v-if="hit.signals?.length" class="signals">
+          <i v-for="signal in hit.signals" :key="signal">{{ signal }}</i>
+        </span>
       </span>
       <span class="score-wrap">
         <span class="score">相似度 {{ hit.score.toFixed(3) }}</span>
@@ -25,7 +28,7 @@ const emit = defineEmits(['toggle'])
       </span>
       <ChevronRight :size="17" class="chevron" :class="{ open: expanded }" />
     </button>
-    <div v-if="expanded" class="source"><template v-for="(seg, i) in splitHighlight(hit.text, hit.matched_terms)" :key="i"><mark v-if="seg.hit">{{ seg.text }}</mark><span v-else>{{ seg.text }}</span></template></div>
+    <div class="source-wrap" :class="{ open: expanded }"><div class="source"><template v-for="(seg, i) in splitHighlight(hit.text, hit.matched_terms)" :key="i"><mark v-if="seg.hit">{{ seg.text }}</mark><span v-else>{{ seg.text }}</span></template></div></div>
   </div>
 </template>
 
@@ -42,7 +45,7 @@ const emit = defineEmits(['toggle'])
   border-radius: var(--fb-radius-card);
   text-align: left;
   font-size: 15px;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .evidence-head:hover {
   background: var(--fb-surface-hover);
@@ -127,5 +130,38 @@ const emit = defineEmits(['toggle'])
   color: inherit;
   border-radius: 3px;
   padding: 0 1px;
+}
+</style>
+
+<style scoped>
+.source-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-med) var(--ease-out);
+}
+.source-wrap.open {
+  grid-template-rows: 1fr;
+}
+.source-wrap .source {
+  overflow: hidden;
+  min-height: 0;
+}
+</style>
+
+<style scoped>
+.signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.signals i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: var(--fb-radius-pill);
+  background: var(--fb-gradient-soft);
+  color: var(--fb-blue-active);
 }
 </style>

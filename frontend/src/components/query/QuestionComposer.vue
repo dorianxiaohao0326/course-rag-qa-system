@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 import { ArrowUp, Paperclip, Square } from '@lucide/vue'
 
 defineProps({
@@ -13,6 +14,17 @@ const emit = defineEmits([
   'update:question', 'update:topK', 'update:minScore', 'submit', 'pick', 'stop',
 ])
 
+const input = ref(null)
+
+function onInput(event) {
+  emit('update:question', event.target.value)
+  const el = input.value
+  if (el) {
+    el.style.height = 'auto'
+    el.style.height = Math.min(el.scrollHeight, 132) + 'px'
+  }
+}
+
 function onEnter(event) {
   if (event.isComposing) return
   event.preventDefault()
@@ -24,6 +36,7 @@ function onEnter(event) {
   <div class="dock">
     <form class="card composer" @submit.prevent="emit('submit')">
       <textarea
+        ref="input"
         :value="question"
         maxlength="500"
         rows="2"
@@ -33,7 +46,7 @@ function onEnter(event) {
             ? '输入要检索的关键词或问题…'
             : '向知识库 Agent 提问，例如：什么是回归测试？'
         "
-        @input="emit('update:question', $event.target.value)"
+        @input="onInput"
         @keydown.enter.exact="onEnter"
       ></textarea>
       <footer>
@@ -116,6 +129,9 @@ textarea {
   line-height: 1.55;
   resize: none;
   outline: none;
+  max-height: 132px;
+  overflow-y: auto;
+  transition: box-shadow var(--dur-fast) ease;
 }
 textarea::placeholder {
   color: var(--fb-text-placeholder);
@@ -139,7 +155,7 @@ footer {
   background: var(--fb-chip);
   font-size: 14px;
   font-weight: 600;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 button.chip:hover:not(:disabled),
 label.chip:hover {
@@ -166,7 +182,7 @@ label.chip:hover {
   color: #fff;
   display: grid;
   place-items: center;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .send:hover:not(:disabled) {
   background: var(--fb-blue-hover);

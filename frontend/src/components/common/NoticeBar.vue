@@ -17,13 +17,13 @@ const text = computed(() =>
   <div v-if="busy || notice || error" role="status" class="notice" :class="{ error: error && !busy }">
     <LoaderCircle v-if="busy" :size="17" class="spin" />
     <CircleAlert v-else-if="error" :size="17" />
-    <span>{{ text }}</span>
+    <span class="notice-text">{{ text }}<i v-if="busy" class="skeleton-bar"></i></span>
   </div>
 </template>
 
 <style scoped>
 .notice {
-  animation: rise-in 0.3s ease both;
+  animation: rise-in var(--dur-med) ease both;
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -50,5 +50,22 @@ const text = computed(() =>
   to {
     transform: rotate(360deg);
   }
+}
+</style>
+
+<style scoped>
+.notice-text {
+  display: grid;
+  gap: 7px;
+  flex: 1;
+}
+.skeleton-bar {
+  display: block;
+  height: 6px;
+  width: min(280px, 70%);
+  border-radius: var(--fb-radius-pill);
+  background: linear-gradient(100deg, var(--fb-chip) 40%, var(--fb-blue-soft-hover) 50%, var(--fb-chip) 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
 }
 </style>

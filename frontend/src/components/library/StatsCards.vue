@@ -2,8 +2,12 @@
 import { computed } from 'vue'
 import { BookOpen, FileStack, LibraryBig, Type } from '@lucide/vue'
 import { formatCount } from '../../utils/format.js'
+import { useAnimatedNumber } from '../../composables/useAnimatedNumber.js'
 
 const props = defineProps({ stats: { type: Object, default: null } })
+const docCount = useAnimatedNumber(() => props.stats?.document_count ?? 0)
+const chunkCount = useAnimatedNumber(() => props.stats?.chunk_count ?? 0)
+const totalChars = useAnimatedNumber(() => props.stats?.total_chars ?? 0)
 
 const cards = computed(() => {
   const s = props.stats
@@ -12,9 +16,9 @@ const cards = computed(() => {
     .map(([format, count]) => `${format.toUpperCase()} ${count}`)
     .join(' · ')
   return [
-    { icon: LibraryBig, label: '课程资料', value: formatCount(s.document_count), hint: formats || '暂无资料' },
-    { icon: FileStack, label: '知识片段', value: formatCount(s.chunk_count), hint: '检索与引用的最小单位' },
-    { icon: Type, label: '正文总字数', value: formatCount(s.total_chars), hint: '已提取并入库的文本' },
+    { icon: LibraryBig, label: '课程资料', value: formatCount(docCount.value), hint: formats || '暂无资料' },
+    { icon: FileStack, label: '知识片段', value: formatCount(chunkCount.value), hint: '检索与引用的最小单位' },
+    { icon: Type, label: '正文总字数', value: formatCount(totalChars.value), hint: '已提取并入库的文本' },
     { icon: BookOpen, label: '语料版本', value: 'v' + s.revision, hint: '每次导入或删除后递增' },
   ]
 })
@@ -41,7 +45,7 @@ const cards = computed(() => {
 }
 .stat {
   display: flex;
-  animation: rise-in 0.4s ease both;
+  animation: rise-in var(--dur-med) ease both;
   align-items: center;
   gap: 12px;
   padding: 14px 16px;

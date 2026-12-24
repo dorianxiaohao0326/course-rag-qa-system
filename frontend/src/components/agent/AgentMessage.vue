@@ -68,6 +68,9 @@ function exportMarkdown() {
         <small>
           {{ modeLabel }}
           <template v-if="message.elapsedMs != null"> · {{ message.elapsedMs }} ms</template>
+          <template v-if="message.verification">
+            · 引用覆盖 {{ message.verification.cited }}/{{ message.verification.total }}
+          </template>
         </small>
       </span>
       <span v-if="!streaming && message.content" class="actions">
@@ -82,6 +85,11 @@ function exportMarkdown() {
     </header>
 
     <AgentSteps :steps="message.steps" />
+    <div v-if="message.tools?.length" class="tools">
+      <span v-for="(tool, i) in message.tools" :key="i" class="tool-chip">
+        <strong>search</strong> {{ tool.query }} · {{ tool.count }} 条 · {{ tool.elapsed_ms }}ms
+      </span>
+    </div>
     <p v-if="fallback" class="fallback">{{ fallback }}，已回退到本地摘录。</p>
 
     <div class="body">
@@ -128,7 +136,7 @@ function exportMarkdown() {
   margin-bottom: 14px;
 }
 .user-row {
-  animation: rise-in 0.3s ease both;
+  animation: rise-in var(--dur-med) ease both;
 }
 .user-bubble {
   max-width: 82%;
@@ -143,7 +151,7 @@ function exportMarkdown() {
 }
 .assistant {
   padding: 22px 24px;
-  animation: rise-in 0.35s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation: rise-in var(--dur-med) var(--ease-out) both;
   margin-bottom: 14px;
 }
 header {
@@ -245,5 +253,33 @@ h3 {
 .followups button:hover:not(:disabled) {
   background: var(--fb-blue-soft);
   color: var(--fb-blue-active);
+}
+</style>
+
+<style scoped>
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -6px 0 14px;
+}
+.tool-chip {
+  padding: 4px 10px;
+  border-radius: var(--fb-radius-pill);
+  background: var(--fb-input-bg);
+  border: 1px solid var(--fb-hairline);
+  color: var(--fb-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: rise-in var(--dur-med) var(--ease-out) both;
+}
+.tool-chip strong {
+  color: var(--fb-blue);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-weight: 600;
 }
 </style>

@@ -56,6 +56,21 @@ def validate_agent(data):
     return question.strip(), k, document_ids, cleaned
 
 
+SYNONYMS = {
+    "区别": "对比 不同", "作用": "用途 功能", "步骤": "流程 顺序",
+    "优点": "优势", "缺点": "不足 局限", "为什么": "原因 目的",
+    "如何": "方法 方式", "什么是": "定义 概念",
+}
+
+
+def rewrite_query(question):
+    """去掉疑问词并展开同义词，得到更适合检索的改写查询。"""
+    cleaned = re.sub(r"(请问|什么是|是什么|有哪些|怎么|如何|为什么|吗|呢|？|\?)", " ", question)
+    expansions = [v for k, v in SYNONYMS.items() if k in question]
+    rewritten = " ".join((cleaned + " " + " ".join(expansions)).split())
+    return rewritten if rewritten and normalize(rewritten) != normalize(question) else ""
+
+
 def plan_subqueries(question, history):
     """把问题拆成多路检索子查询：原问题、比较主题、关键词、上下文补全。"""
     topics = compare_topics(question)
@@ -64,6 +79,9 @@ def plan_subqueries(question, history):
     terms = query_terms(question, topics)
     if terms:
         subqueries.append(" ".join(terms[:4]))
+    rewritten = rewrite_query(question)
+    if rewritten:
+        subqueries.append(rewritten)
     previous = next((m["content"] for m in reversed(history) if m["role"] == "user"), "")
     contextual = bool(previous) and (
         len(question) <= 12 or any(hint in question for hint in FOLLOWUP_HINTS))
@@ -75,7 +93,7 @@ def plan_subqueries(question, history):
         if key and key not in seen:
             seen.add(key)
             result.append(item)
-    return result[:5], topics, contextual
+    return result[:6], topics, contextual
 
 
 def followups(question, hits, topics):
@@ -102,6 +120,16 @@ def local_answer(question, hits, missing):
     return "\n\n".join(parts)
 
 
+def verify_answer(text):
+    """引用覆盖自检：统计带引用标记的句子占比。"""
+    sentences = [x.strip() for x in re.split(r"\n{2,}", text) if len(x.strip()) > 6]
+    if not sentences:
+        return dict(cited=0, total=0, coverage=1.0, ok=True)
+    cited = sum(1 for x in sentences if re.search(r"\[[0-9]+\]", x))
+    coverage = round(cited / len(sentences), 3)
+    return dict(cited=cited, total=len(sentences), coverage=coverage, ok=coverage >= 0.4)
+
+
 def answer_chunks(text):
     """本地回答按短语切分逐段输出，形成平滑的流式打字效果。"""
     pieces = re.findall(r"[^。！？；，、\n]+[。！？；，、]?|\n+", text)
@@ -122,10 +150,15 @@ class AgentService:
 
     def _retrieve(self, index, subqueries, topics, k, document_ids):
         merged = {}
+        tool_stats = []
         for subquery in subqueries:
+            tool_started = monotonic()
             hits, _, _ = index.search(
                 subquery, max(k, 5), topics if subquery == subqueries[0] else [],
                 document_ids=document_ids)
+            tool_stats.append(dict(
+                name="search", query=subquery, count=len(hits),
+                elapsed_ms=round(1000 * (monotonic() - tool_started))))
             for hit in hits:
                 current = merged.get(hit["chunk_id"])
                 if current is None:
@@ -135,9 +168,21 @@ class AgentService:
                     current["_bonus"] += 0.03
                     current["matched_terms"] = list(dict.fromkeys(
                         current.get("matched_terms", []) + hit.get("matched_terms", [])))[:6]
-        ranked = sorted(
-            merged.values(),
-            key=lambda h: (-(h["score"] + h.pop("_bonus")), h["chunk_id"]))
+        for hit in merged.values():
+            signals = []
+            if hit.pop("_bonus") > 0:
+                signals.append("多路召回")
+                hit["score"] = min(1.0, hit["score"] + 0.03)
+            title = hit["location"].get("title") or ""
+            if title and any(t in title for t in query_terms(subqueries[0], topics)):
+                signals.append("标题命中")
+                hit["score"] = min(1.0, hit["score"] + 0.04)
+            if re.search(r"(是指|定义为|称为|是一种)", hit["text"]):
+                signals.append("定义句")
+            if len(hit["text"]) < 40:
+                hit["score"] *= 0.92
+            hit["signals"] = signals
+        ranked = sorted(merged.values(), key=lambda h: (-h["score"], h["chunk_id"]))
         # 比较问题保证两侧都有证据进入最终集合。
         selected = []
         for topic in topics:
@@ -145,6 +190,20 @@ class AgentService:
                           if topic in normalize(h["text"]) and h not in selected), None)
             if match:
                 selected.append(match)
+        seen_titles = {(h["document_id"], h["location"].get("title")) for h in selected}
+        for hit in ranked:
+            if len(selected) >= k:
+                break
+            if hit in selected:
+                continue
+            key = (hit["document_id"], hit["location"].get("title"))
+            # 同一小节最多两条，保证证据多样性；名额不足时再放宽。
+            if key in seen_titles and sum(
+                    1 for h in selected
+                    if (h["document_id"], h["location"].get("title")) == key) >= 2:
+                continue
+            selected.append(hit)
+            seen_titles.add(key)
         for hit in ranked:
             if len(selected) >= k:
                 break
@@ -156,7 +215,7 @@ class AgentService:
             hit["score"] = round(min(hit["score"], 1.0), 6)
         missing = [t for t in topics
                    if not any(t in normalize(h["text"]) for h in selected)]
-        return selected, missing
+        return selected, missing, tool_stats
 
     def stream(self, data, settings):
         started = monotonic()
@@ -170,7 +229,9 @@ class AgentService:
         yield event("step", dict(
             id="search", label="在知识库中检索", status="running",
             detail="；".join(subqueries)))
-        hits, missing = self._retrieve(index, subqueries, topics, k, document_ids)
+        hits, missing, tool_stats = self._retrieve(index, subqueries, topics, k, document_ids)
+        for stat in tool_stats:
+            yield event("tool", stat)
         yield event("step", dict(
             id="search", label="在知识库中检索", status="done",
             detail=f"召回 {len(hits)} 条证据"
@@ -207,7 +268,11 @@ class AgentService:
                     streamed += delta
                     yield event("delta", dict(text=delta))
                 checked = openai.validate_citations(streamed, hits) if streamed.strip() else None
-                if checked:
+                if checked and not verify_answer(streamed)["ok"]:
+                    checked = None
+                    reason = "LOW_CITATION_COVERAGE"
+                    yield event("replace", dict(text=fallback, reason=reason))
+                elif checked:
                     answer, mode_used, citations = streamed.strip(), "online", checked
                 else:
                     reason = "INVALID_CITATION"
@@ -224,11 +289,15 @@ class AgentService:
             yield event("error", dict(code="CORPUS_CHANGED", message="资料已更新，请重新提问"))
             return
         yield event("step", dict(id="generate", label="生成回答", status="done", detail=""))
+        verification = verify_answer(answer)
+        yield event("step", dict(
+            id="verify", label="自检引用覆盖", status="done",
+            detail=f"{verification['cited']}/{verification['total']} 段带引用"))
         yield event("done", dict(
             status="partial" if missing else "answered",
             mode_used=mode_used,
             reason=reason or ("MISSING_EVIDENCE" if missing else None),
             answer=answer, citations=citations,
-            followups=followups(question, hits, topics),
+            followups=followups(question, hits, topics), verification=verification,
             elapsed_ms=round(1000 * (monotonic() - started)),
             corpus_revision=revision, scoped=document_ids is not None))

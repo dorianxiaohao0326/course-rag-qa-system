@@ -131,7 +131,7 @@ const quotes = computed(() =>
   font-size: 13px;
   font-weight: 600;
   line-height: 1.7;
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
 }
 .ref:hover {
   background: var(--fb-blue-soft-hover);

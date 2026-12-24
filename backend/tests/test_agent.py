@@ -48,7 +48,7 @@ def test_agent_stream_local(client):
     assert names[-1] == "done"
 
     steps = [data for name, data in parsed if name == "step"]
-    assert {s["id"] for s in steps} == {"plan", "search", "read", "generate"}
+    assert {s["id"] for s in steps} == {"plan", "search", "read", "generate", "verify"}
 
     sources = next(data for name, data in parsed if name == "sources")
     assert sources["hits"]
@@ -62,6 +62,10 @@ def test_agent_stream_local(client):
     assert "[1]" in done["answer"]
     assert done["citations"]
     assert done["followups"]
+    assert done["verification"]["ok"] is True
+    tools = [data for name, data in parsed if name == "tool"]
+    assert tools and all(t["name"] == "search" and "count" in t for t in tools)
+    assert sources["hits"][0]["signals"] is not None
 
 
 def test_agent_compare_covers_both_topics(client):
